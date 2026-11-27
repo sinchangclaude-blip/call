@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f5eff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>교무실 호출기</title>
+<style>
+@font-face{font-family:"Pretendard";font-weight:400;font-display:swap;src:url(fonts/Pretendard-Regular.subset.woff2) format("woff2")}
+@font-face{font-family:"Pretendard";font-weight:600;font-display:swap;src:url(fonts/Pretendard-SemiBold.subset.woff2) format("woff2")}
+@font-face{font-family:"Pretendard";font-weight:700;font-display:swap;src:url(fonts/Pretendard-Bold.subset.woff2) format("woff2")}
+@font-face{font-family:"Pretendard";font-weight:800;font-display:swap;src:url(fonts/Pretendard-ExtraBold.subset.woff2) format("woff2")}
+/* VOICE: 친절한 학교 안내 키오스크(복도)와 차분한 업무용 콘솔(교무실). 같은 브랜드, 두 가지 분위기.
+   IDEA: 엘리베이터 호출 패널 + 학교 출석부 명패 — 선생님마다 이니셜 배지가 달린 명패 카드.
+   PICTURE: 복도는 명패 카드 그리드가 화면 대부분, 교무실은 호출 카드 한 장이 화면 상단을 채움.
+   COLOUR and TYPE: 복도는 밝은 아이보리 위 코발트 #2554f5, 카드별 파스텔 배지. 교무실은 짙은 흑연 #14161b 위 코랄 #ff6a4d·민트 #3ddc97. Pretendard.
+   LAYOUT: 상단에 제목·시계, 아래 카드 그리드, 하단 고정 현황 띠. 600px 이하에서는 열을 줄여 쌓음. */
+:root{--c:#2554f5;--hot:#ff6a4d;--ok:#14b86e;--wait:#f5a524;--r:22px;
+  --bg:#f6f5f1;--card:#fff;--ink:#16181d;--mute:#6b7080;--line:#e7e5df;--soft:#eef1fe;
+  --sh:0 1px 2px rgba(20,22,30,.06),0 8px 24px -8px rgba(20,22,30,.12)}
+body.office{--bg:#14161b;--card:#1d2027;--ink:#f2f3f5;--mute:#9298a6;--line:#2b2f38;--soft:#262a33;--sh:0 1px 0 rgba(255,255,255,.04) inset,0 12px 30px -12px rgba(0,0,0,.6)}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:light}body.office{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+body.hall{background:radial-gradient(1200px 500px at 85% -10%,#dfe6ff 0,transparent 60%),radial-gradient(900px 420px at -10% 110%,#ffe9df 0,transparent 55%),var(--bg);background-attachment:fixed}
+.wrap{max-width:1280px;margin:0 auto;padding:clamp(16px,2.6vw,36px) max(3.5vw,16px) 120px}
+.key .av svg{width:55%;height:55%}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:clamp(14px,2.4dvh,26px)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--c);background:var(--soft);padding:6px 12px 6px 8px;border-radius:99px;margin-bottom:12px}
+.eyebrow i{width:22px;height:22px;border-radius:50%;background:var(--c);display:grid;place-items:center}
+body.office .eyebrow{color:#ffb4a4;background:#2a1f1d}body.office .eyebrow i{background:var(--hot)}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+.sub{color:var(--mute);margin:10px 0 0;font-size:17px}
+.clock{text-align:right}.clock b{display:block;font-size:clamp(34px,4.6vw,56px);font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.clock span{color:var(--mute);font-size:15px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 20px;color:inherit}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.ghost{background:var(--soft);color:var(--ink);font-weight:600}
+.save{background:var(--c);color:#fff;font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:6px 12px;border-radius:99px;background:var(--card);color:var(--mute);box-shadow:var(--sh);margin-top:10px}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.live{color:var(--ok)}.pill.warn{color:var(--hot)}
+.note{color:var(--mute);font-size:14px}.code{font-weight:700;letter-spacing:.04em;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.hide{display:none!important}
+/* 시작 화면 */
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.pick button{position:relative;overflow:hidden;border-radius:28px;padding:30px;text-align:left;min-height:280px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;box-shadow:var(--sh)}
+.pick b{font-size:30px;font-weight:800;letter-spacing:-.02em}.pick span{opacity:.75}
+#goCall{background:linear-gradient(160deg,#3b6bff,#2148e0);color:#fff}
+#goOffice{background:linear-gradient(160deg,#262a33,#14161b);color:#fff}
+.pick .ic{position:absolute;top:28px;left:28px;width:68px;height:68px;border-radius:22px;background:rgba(255,255,255,.18);display:grid;place-items:center;backdrop-filter:blur(4px)}
+.pick button::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.08)}
+/* 복도: 명패 카드 */
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.6vw,18px)}
+.key{position:relative;gap:6px;background:var(--card);border-radius:var(--r);min-height:clamp(118px,calc((100dvh - 330px)/3),186px);padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:var(--sh);border:2px solid transparent;transition:transform .12s,box-shadow .12s}
+.key:active{transform:scale(.97)}
+.key .no{position:absolute;top:12px;left:14px;font-size:14px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.av{width:clamp(48px,min(6vw,8dvh),72px);height:clamp(48px,min(6vw,8dvh),72px);border-radius:50%;background:var(--a,#e8edff);color:var(--b,#2554f5);display:grid;place-items:center;font-weight:800;font-size:clamp(24px,2.8vw,30px);flex:none}
+.key .nm{font-size:clamp(20px,2.3vw,25px);font-weight:800;letter-spacing:-.02em;text-align:center;word-break:keep-all;line-height:1.2}
+.key .tg{font-size:14px;color:var(--mute);font-weight:500}
+.key.busy{border-color:var(--hot);background:#fff6f3}
+.key.busy .tg{color:var(--hot);font-weight:700}
+.key.busy::after{content:"";position:absolute;top:14px;right:14px;width:10px;height:10px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 0 rgba(255,106,77,.6);animation:ping 1.4s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(255,106,77,0)}100%{box-shadow:0 0 0 0 rgba(255,106,77,0)}}
+.key:disabled{opacity:.6}
+/* 복도: 하단 현황 띠 */
+.dock{position:fixed;left:0;right:0;bottom:0;padding:14px max(3.5vw,16px) calc(14px + env(safe-area-inset-bottom));display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;background:linear-gradient(to top,var(--bg) 70%,transparent);z-index:3}
+.dock:empty{display:none}
+.tk{flex:none;display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 18px 10px 10px;box-shadow:var(--sh);border-left:6px solid var(--mute);animation:up .35s ease-out}
+.tk .av{width:44px;height:44px;font-size:19px}.av svg{width:55%;height:55%}
+.tk b{display:block;font-size:16px;line-height:1.25}.tk span{font-size:15px;font-weight:600}
+.tk time{color:var(--mute);font-size:13px;margin-left:6px;white-space:nowrap}
+.tk.calling{border-color:var(--hot)}.tk.calling span{color:var(--hot)}
+.tk.coming{border-color:var(--ok)}.tk.coming span{color:var(--ok)}
+.tk.wait{border-color:var(--wait)}.tk.wait span{color:#b7760a}
+.tk.absent span{color:var(--mute)}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+.backc{position:fixed;left:50%;transform:translateX(-50%);top:0;min-height:36px;padding:0 10px;font-size:12px;background:transparent;color:var(--mute);opacity:.35;z-index:4}
+/* 교무실 */
+.alert{position:relative;overflow:hidden;background:linear-gradient(135deg,#ff6a4d,#e8452a);color:#fff;border-radius:30px;padding:clamp(24px,3.6vw,44px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,32px);align-items:center;margin-bottom:28px;box-shadow:0 24px 60px -20px rgba(255,106,77,.6)}
+.alert::before{content:"";position:absolute;inset:-40% -10% auto auto;width:420px;height:420px;border-radius:50%;background:rgba(255,255,255,.08)}
+.alert .av{width:clamp(96px,12vw,140px);height:clamp(96px,12vw,140px);font-size:clamp(40px,5vw,58px);background:#fff;color:#e8452a;box-shadow:0 0 0 10px rgba(255,255,255,.18);animation:ring 1.6s ease-in-out infinite}
+@keyframes ring{50%{box-shadow:0 0 0 20px rgba(255,255,255,.06)}}
+.alert .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:15px;font-weight:600}
+.alert .meta span{background:rgba(255,255,255,.18);padding:4px 12px;border-radius:99px;white-space:nowrap}
+.alert .who{font-size:clamp(38px,6vw,72px);font-weight:800;line-height:1.05;letter-spacing:-.03em;margin:10px 0 6px}
+.alert p{margin:0;font-size:19px;opacity:.92}
+.acts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;position:relative}
+.acts button{min-height:76px;font-size:20px;font-weight:800;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#16181d}
+.acts button svg{flex:none}
+.acts .a1{color:#0e8a52}.acts .a2{color:#b7760a}.acts .a3{color:#5b6070}
+.idle{display:flex;align-items:center;gap:24px;background:var(--card);border-radius:30px;padding:34px clamp(24px,4vw,44px);margin-bottom:28px;box-shadow:var(--sh)}
+.idle .dot{width:84px;height:84px;border-radius:50%;background:#1c3a2d;display:grid;place-items:center;flex:none}
+.idle .dot i{width:22px;height:22px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(61,220,151,.5);animation:breathe 2.4s infinite}
+@keyframes breathe{60%{box-shadow:0 0 0 22px rgba(61,220,151,0)}}
+.idle b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em}.idle span{color:var(--mute)}
+.queue{display:flex;gap:8px;flex-wrap:wrap;margin:-14px 0 24px}
+.queue span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:15px;font-weight:600}
+h2{font-size:18px;margin:0 0 12px;color:var(--mute);font-weight:700}
+.status{display:grid;gap:8px}
+.st{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;background:var(--card);border-radius:16px;padding:10px 16px 10px 10px}
+.st .av{width:40px;height:40px;font-size:17px}
+.st b{font-size:17px}.st em{font-style:normal;font-size:14px;font-weight:700;padding:3px 10px;border-radius:99px;margin-left:8px;white-space:nowrap}
+.st time{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.st.calling em{background:#3a221d;color:#ff9c86}.st.coming em{background:#16352a;color:#5fe3a8}.st.wait em{background:#3a2e14;color:#f6c25b}.st.absent em{background:#2a2d35;color:#a5abb8}
+/* 설정 */
+details{margin-top:28px;background:var(--card);border-radius:24px;padding:4px 22px 18px}
+summary{cursor:pointer;font-weight:700;padding:16px 0;min-height:44px;font-size:17px}
+.set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.set label{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:14px;padding:6px 6px 6px 8px}
+.set label b{color:#8fa6ff;width:1.6em;text-align:right;font-variant-numeric:tabular-nums}
+.set label .del{min-height:40px;padding:0 10px;background:transparent;color:var(--hot);font-size:14px;flex:none}
+input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);width:100%}
+.msgbox{display:grid;gap:8px;margin:18px 0}.msgbox b{font-size:16px}
+body.office .ghost{background:#2a2e38}
+/* 공통 오버레이 */
+.gate{position:fixed;inset:0;background:rgba(10,11,14,.72);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:5;padding:20px}
+.gate>div{background:#1d2027;color:#f2f3f5;border-radius:28px;padding:36px;max-width:440px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.gate .note{color:#a5abb8}
+.gate button{background:var(--hot);color:#fff;font-weight:800;font-size:20px;min-height:64px;width:100%;margin-top:16px;border-radius:18px}
+.toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,10px);background:#16181d;color:#fff;padding:16px 24px;border-radius:16px;font-weight:600;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 20px 40px -10px rgba(0,0,0,.4);z-index:6}
+body.office .toast{background:#f2f3f5;color:#16181d}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* 교무실 대기 시계 */
+.clockv{position:fixed;inset:0;z-index:4;background:radial-gradient(1000px 600px at 50% 120%,#1f2a3d 0,transparent 70%),#0c0d10;color:#f2f3f5;display:grid;place-items:center;cursor:pointer;animation:fadein .6s ease-out}
+@keyframes fadein{from{opacity:0}}
+.cv-in{text-align:center;transition:transform 2s ease;padding:24px}
+.cv-ap{display:block;font-size:clamp(22px,3.2vw,40px);font-weight:600;color:#8f97a8;letter-spacing:.02em;margin-bottom:-.2em}
+.cv-time{display:flex;align-items:baseline;justify-content:center;gap:.12em;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:.95}
+.cv-time b{font-size:clamp(120px,min(26vw,42dvh),360px);font-weight:800}
+.cv-time span{font-size:clamp(36px,min(7vw,11dvh),96px);color:#ff6a4d;font-weight:700;min-width:1.25em;text-align:left}
+.cv-date{font-size:clamp(24px,min(3.6vw,6dvh),48px);font-weight:600;color:#c9ced8;margin-top:clamp(10px,2dvh,24px);letter-spacing:-.01em}
+.cv-foot{margin-top:clamp(24px,5dvh,56px);display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;color:#7d8494;font-size:16px}
+.cv-foot .pill{margin:0;background:#1a1d23;box-shadow:none}
+.cv-foot em{font-style:normal;background:#1a1d23;padding:6px 14px;border-radius:99px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.set{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pick,.set{grid-template-columns:minmax(0,1fr)}.alert{grid-template-columns:minmax(0,1fr)}.clock{text-align:left}}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.acts{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="vStart">
+  <header><div><div class="eyebrow"><i><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a7 7 0 0 0-7 7v4l-2 3v1h18v-1l-2-3V9a7 7 0 0 0-7-7zm0 21a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3z"/></svg></i>교무실 호출기</div><h1>이 태블릿은 어디에 둘까요?</h1><p class="sub">한 번 고르면 다음부터 바로 그 화면이 열려요.</p></div></header>
+  <div class="pick">
+    <button id="goCall"><div class="ic"><svg width="36" height="36" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a7 7 0 0 0-7 7v4l-2 3v1h18v-1l-2-3V9a7 7 0 0 0-7-7zm0 21a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3z"/></svg></div><b>복도용 · 호출기</b><span>학생이 선생님 이름을 눌러 부르는 화면</span></button>
+    <button id="goOffice"><div class="ic"><svg width="36" height="36" viewBox="0 0 24 24" fill="#fff"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></div><b>교무실용 · 수신기</b><span>부저와 음성으로 알리고 응답하는 화면</span></button>
+  </div>
+  <p class="note" style="margin-top:18px">연결 코드: <span class="code" id="codeS"></span> · 두 태블릿의 코드가 같아야 서로 연결돼요. (코드를 길게 누르면 바꿀 수 있어요)</p>
+  <div class="row hide" id="roomBox"><input id="room2" style="width:200px" maxlength="24"><button class="ghost" id="saveRoom2">코드 바꾸기</button></div>
+</section>
+
+<section id="vCall" class="hide">
+  <header>
+    <div><div class="eyebrow"><i><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a7 7 0 0 0-7 7v4l-2 3v1h18v-1l-2-3V9a7 7 0 0 0-7-7zm0 21a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3z"/></svg></i>시험 기간 · 교무실 출입 제한</div>
+    <h1>찾는 선생님을 눌러 주세요</h1><p class="sub">누르면 교무실에 바로 알려 드려요. 여기서 잠시만 기다려 주세요.</p></div>
+    <div class="clock"><b id="clk">--:--</b><span id="day"></span><br><span class="pill" id="netC">연결 중…</span></div>
+  </header>
+  <div class="grid" id="keys"></div>
+  <button class="backc" id="backC">길게 눌러 화면 바꾸기</button>
+</section>
+<div class="dock" id="board"></div>
+
+<section id="vOffice" class="hide">
+  <header><div><div class="eyebrow"><i><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M3 10v4h4l5 5V5L7 10H3z"/></svg></i>교무실 수신기</div><h1 id="ofTitle">호출을 기다리고 있어요</h1></div>
+    <div class="clock"><b id="clk2">--:--</b><span id="day2"></span><br><span class="pill" id="netO">연결 중…</span></div></header>
+  <div id="now"></div><div class="queue" id="queue"></div>
+  <h2>오늘의 호출 기록</h2>
+  <div class="status" id="log"></div>
+  <details>
+    <summary>설정 · 선생님 명단과 호출 문구</summary>
+    <p class="note">이름을 고치거나 추가·삭제한 뒤 저장하면 가나다순으로 정리되어 복도 화면에 그 순서대로 나와요.</p>
+    <div class="set" id="names"></div>
+    <div class="row"><button class="ghost" id="addT">+ 선생님 추가</button><button class="ghost" id="resetT">기본 명단으로</button><span class="note" id="tcount"></span></div>
+    <div class="msgbox"><b>호출 안내 문구</b>
+      <input id="msg" maxlength="80" placeholder="{이름}, 교무실 밖에서 학생이 찾고 있습니다.">
+      <span class="note">{이름} 자리에 "김현호 선생님"처럼 선생님 이름이 들어가요. 부저가 울린 뒤 이 문장을 두 번 읽어 줘요.</span>
+      <div class="row" style="margin:0"><button class="ghost" id="preview">문구 미리 듣기</button><button class="ghost" id="resetMsg">기본 문구로</button></div>
+    </div>
+    <div class="row"><button class="save" id="saveNames">저장</button><button class="ghost" id="test">소리 테스트</button><span class="note" id="saved"></span></div>
+    <p class="note">저장하면 복도 태블릿에도 바로 반영돼요.</p>
+    <div class="row"><span>연결 코드</span><input id="room" style="width:200px" maxlength="24"><button class="ghost" id="saveRoom">코드 바꾸기</button></div>
+    <p class="note">다른 학교나 다른 층에서도 쓰려면 코드만 다르게 하면 돼요. 바꾸면 복도 태블릿에서도 같은 코드로 바꿔 주세요(시작 화면에서 코드를 길게 누르기).</p>
+  </details>
+  <div class="row"><button class="ghost" id="back">화면 다시 고르기</button></div>
+</section>
+
+</div>
+<div class="clockv hide" id="clockView" aria-label="대기 시계. 누르면 호출 화면으로 돌아가요">
+  <div class="cv-in" id="cvIn"><span class="cv-ap" id="cvAP">오전</span><div class="cv-time"><b id="cvT">--:--</b><span id="cvS">00</span></div>
+  <div class="cv-date" id="cvD"></div>
+  <div class="cv-foot"><span class="pill" id="netK">연결 중…</span><em id="cvInfo">오늘 호출 0건</em><span>화면을 누르면 호출 기록과 설정이 열려요</span></div></div>
+</div>
+<div class="gate hide" id="gate"><div><b style="font-size:24px">소리 켜기</b><p class="note" style="font-size:16px">한 번 눌러야 부저와 음성 안내가 나와요.</p><button id="unlock">소리 켜고 시작</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="mqtt.min.js"></script>
+<script>
+{
+const DEFAULT_ROOM='sinchang-bcq0358xnr';
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const LSJ={get(k,d){try{return JSON.parse(LS.get(k))??d}catch(e){return d}},set(k,v){LS.set(k,JSON.stringify(v))}};
+const STATUS={calling:'호출 중이에요. 잠시만 기다려 주세요.',coming:'곧 나갑니다!',wait:'잠시만 기다려 주세요. 조금 늦어요.',absent:'지금 자리에 안 계세요. 나중에 다시 와 주세요.',timeout:'응답이 없어요. 잠시 후 다시 눌러 주세요.'};
+const ACTIVE_MS=3*60*1000, SHOW_MS=5*60*1000;
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+let room=(LS.get('callRoom')||DEFAULT_ROOM).replace(/[^a-z0-9_-]/gi,'').slice(0,24)||DEFAULT_ROOM;
+const DEFAULT_MSG='{이름}, 교무실 밖에서 학생이 찾고 있습니다.';
+const MAX_T=40;
+// 기본 명단 (설정에서 추가·수정·삭제 가능, 화면에는 가나다순으로 표시)
+const DEFAULT_NAMES=['신배영','임현주','나은경','엄민영','한예서','최순련','이진주','이남재','김혜란','강현욱','김다정','김현호','하소안','김정수','김진영'];
+const defaultTeachers=()=>DEFAULT_NAMES.slice().sort((a,b)=>a.localeCompare(b,'ko')).map((name,i)=>({id:'d'+(i+1),name}));
+function normCfg(d){ // 예전 형식(count/names)도 받아 줌
+  d=d&&typeof d==='object'?d:{};
+  let t=Array.isArray(d.teachers)?d.teachers:null;
+  if(!t&&!d.count&&!d.names)t=defaultTeachers();
+  if(!t){const n=Math.max(1,Math.min(MAX_T,+d.count||15)),nm=d.names&&typeof d.names==='object'?d.names:{};t=Array.from({length:n},(_,i)=>({id:'t'+(i+1),name:nm[i+1]||''}))}
+  const used=new Set();
+  t=t.slice(0,MAX_T).map((x,i)=>{let id=String(x&&x.id||'').replace(/[^a-z0-9]/gi,'').slice(0,16)||'t'+(i+1);while(used.has(id))id+='x';used.add(id);return{id,name:String(x&&x.name||'').trim().slice(0,20)}});
+  if(!t.length)t=[{id:'t1',name:''}];
+  const msg=String(d.msg||'').trim().slice(0,80)||DEFAULT_MSG;
+  return {teachers:t,msg,ts:+d.ts||0};
+}
+let cfg=normCfg(LSJ.get('callCfg',null));
+const collator=new Intl.Collator('ko');
+function sortedT(){ // 이름 있는 선생님은 가나다순, 빈 칸은 뒤에
+  const named=cfg.teachers.filter(t=>t.name).sort((a,b)=>collator.compare(a.name,b.name));
+  return named.concat(cfg.teachers.filter(t=>!t.name));
+}
+let numMap=new Map();
+function rebuildNums(){numMap=new Map(sortedT().map((t,i)=>[t.id,i+1]))}
+rebuildNums();
+let calls=LSJ.get('callState',[]);   // 교무실: 원본 / 복도: 교무실에서 받은 사본
+let pendingOut=LSJ.get('callPending',[]); // 복도: 교무실이 아직 받지 못한 호출
+let mode=null, officeOn={}, conns=[];
+const base=()=>'sinchang-call/'+room;
+
+const tOf=id=>cfg.teachers.find(t=>t.id===id);
+// 호출 기록에는 호출 당시 이름(nm)도 남겨서, 명단에서 지워진 선생님도 기록에 보이게 함
+const nameOf=(id,snap)=>{const t=tOf(id);if(t&&t.name)return t.name+' 선생님';if(t)return numMap.get(id)+'번 선생님';return snap||'(명단에서 삭제됨)'};
+const fillMsg=(m,who)=>m.split('{이름}').join(who);
+const callMsg=id=>fillMsg(cfg.msg,nameOf(id));
+const PAL=[['#e8edff','#2554f5'],['#ffe7dc','#d2491f'],['#dcf6e9','#13834f'],['#fde6f1','#c2357a'],['#fff1cf','#a86a00'],['#dbf4fb','#0b7891'],['#efe7ff','#6b3fd6'],['#ffe3e6','#c81e3a']];
+function avatar(id,snap,cls){ // 성(첫 글자) 배지, 이름 없으면 번호
+  const t=tOf(id),n=numMap.get(id)||0,nm=t&&t.name?t.name:(snap&&!/번 선생님$/.test(snap)?snap:'');
+  const c=PAL[(n||1)%PAL.length];
+  const inner=nm?esc(nm.trim().charAt(0)):'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 21a8.2 8.2 0 0 1 16.4 0z"/></svg>';
+  return `<span class="av${cls?' '+cls:''}" style="--a:${c[0]};--b:${c[1]}">${inner}</span>`;
+}
+const ICON={coming:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',wait:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',absent:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8"/></svg>'};
+const SHORT={calling:'응답 대기',coming:'곧 나감',wait:'잠시 대기',absent:'부재 중',timeout:'응답 없음'};
+const WD=['일','월','화','수','목','금','토'];
+function tick(){const d=new Date(),t=hhmm(d.getTime()),dy=(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')';
+  $('clk').textContent=t;$('clk2').textContent=t;$('day').textContent=dy;$('day2').textContent=dy;
+  const e=$('elapsed');if(e){const s=Math.max(0,Math.floor((Date.now()-(+e.dataset.t))/1000));e.textContent=s<60?s+'초째 기다리는 중':Math.floor(s/60)+'분 '+(s%60)+'초째 기다리는 중'}}
+setInterval(tick,1000);
+/* ---------- 교무실 대기 시계 모드 ----------
+   호출이 없고, 마지막 호출·응답·화면 터치 뒤 1분이 지나면 큰 시계로 바뀜.
+   새 호출이 오면 바로 호출 화면으로 돌아옴. 시계를 누르면 1분 동안 기록·설정 화면. */
+var IDLE_MS=60*1000;
+var lastAct=Date.now();
+const touchAct=()=>{lastAct=Date.now()};
+['pointerdown','keydown','input'].forEach(ev=>$('vOffice').addEventListener(ev,touchAct));
+$('clockView').addEventListener('click',()=>{touchAct();clockTick()});
+function clockTick(){
+  const now=Date.now();
+  const pending=calls.some(c=>st(c)==='calling');
+  const lastCall=calls.reduce((m,c)=>Math.max(m,c.createdAt||0,c.respondedAt||0),0);
+  const on=mode==='office'&&audioOn&&!pending&&now-Math.max(lastAct,lastCall)>=IDLE_MS;
+  $('clockView').classList.toggle('hide',!on);
+  if(!on)return;
+  const d=new Date(now),h=d.getHours();
+  $('cvAP').textContent=h<12?'오전':'오후';
+  $('cvT').textContent=((h%12)||12)+':'+String(d.getMinutes()).padStart(2,'0');
+  $('cvS').textContent=String(d.getSeconds()).padStart(2,'0');
+  $('cvD').textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+WD[d.getDay()]+'요일';
+  $('cvInfo').textContent='오늘 호출 '+calls.length+'건';
+  // 화면 잔상 방지: 1분마다 위치를 조금씩 옮김
+  const k=Math.floor(now/60000)%8,off=[[0,0],[14,-10],[-12,12],[10,14],[-14,-8],[8,-14],[-8,10],[12,6]][k];
+  $('cvIn').style.transform=`translate(${off[0]}px,${off[1]}px)`;
+}
+setInterval(clockTick,1000);
+const hhmm=t=>{const d=new Date(t);return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3500)};
+const st=c=>c.status==='calling'&&Date.now()-c.createdAt>ACTIVE_MS?'timeout':c.status;
+
+/* ---------- 연결 (공개 MQTT 서버 2곳에 동시에 연결, 하나가 막혀도 동작) ---------- */
+const seenMsg=new Set();
+function pub(topic,obj,retain){
+  const msg=JSON.stringify(obj);
+  conns.forEach(c=>{if(c.connected)c.publish(base()+'/'+topic,msg,{qos:1,retain:!!retain})});
+}
+function connect(){
+  conns.forEach(c=>{try{c.end(true)}catch(e){}});conns=[];officeOn={};
+  if(!window.mqtt){net();return}
+  BROKERS.forEach((url,i)=>{
+    const opt={clientId:'sc_'+rid(),reconnectPeriod:4000,connectTimeout:10000,clean:true,keepalive:30};
+    if(mode==='office')opt.will={topic:base()+'/office',payload:'off',qos:1,retain:true};
+    const c=mqtt.connect(url,opt);
+    c.on('connect',()=>{
+      c.subscribe([base()+'/call',base()+'/state',base()+'/config',base()+'/office'],{qos:1});
+      if(mode==='office'){c.publish(base()+'/office','on',{qos:1,retain:true});publishState();if(cfg.ts)pub('config',cfg,true)}
+      if(mode==='call')flushPending();
+      net();
+    });
+    c.on('close',()=>{officeOn[i]=false;net()});
+    c.on('message',(t,buf)=>onMsg(i,t.slice(base().length+1),buf.toString()));
+    conns.push(c);
+  });
+  net();
+}
+function onMsg(i,topic,txt){
+  if(topic==='office'){officeOn[i]=txt==='on';net();return}
+  let d;try{d=JSON.parse(txt)}catch(e){return}
+  if(!d||typeof d!=='object')return;
+  if(topic==='config'){
+    if((+d.ts||0)>(cfg.ts||0)){cfg=normCfg(d);rebuildNums();LSJ.set('callCfg',cfg);fillSettings();render()}
+    return;
+  }
+  if(topic==='call'&&mode==='office'){
+    const id=String(d.id||'').slice(0,40),n=String(d.teacher||'');
+    if(!id||!tOf(n))return;
+    if(!calls.some(c=>c.id===id)){lastAct=Date.now();calls.unshift({id,teacher:n,nm:nameOf(n),status:'calling',createdAt:Date.now(),respondedAt:0});saveState();checkNew()}
+    else publishState(); // 복도가 재전송한 경우: 받았다고 다시 알려 줌
+    render();return;
+  }
+  if(topic==='state'&&mode==='call'){
+    if(!Array.isArray(d.calls))return;
+    const key=(+d.ts||0);if(key<(onMsg.lastTs||0))return;onMsg.lastTs=key;
+    calls=d.calls.slice(0,60).map(c=>({id:String(c.id||''),teacher:String(c.teacher||''),nm:String(c.nm||'').slice(0,30),status:String(c.status||'calling'),createdAt:+c.createdAt||0,respondedAt:+c.respondedAt||0})).filter(c=>c.teacher);
+    const ids=new Set(calls.map(c=>c.id));
+    pendingOut=pendingOut.filter(p=>!ids.has(p.id)&&Date.now()-p.ts<ACTIVE_MS);LSJ.set('callPending',pendingOut);
+    LSJ.set('callState',calls);render();
+  }
+}
+function net(){
+  const n=conns.filter(c=>c.connected).length;
+  const off=Object.values(officeOn).some(Boolean);
+  let t,cls='';
+  if(!window.mqtt){t='앱 파일 오류';cls='warn'}
+  else if(!n){t=navigator.onLine===false?'인터넷 연결 없음':'연결 중…';cls='warn'}
+  else if(mode==='call'&&!off){t='교무실 수신기가 꺼져 있어요';cls='warn'}
+  else {t='연결됨';cls='live'}
+  for(const id of ['netC','netO','netK']){const e=$(id);e.textContent=t;e.className='pill '+cls}
+}
+window.addEventListener('online',net);window.addEventListener('offline',net);
+
+/* ---------- 화면 전환 ---------- */
+function show(m){
+  const changed=m!==mode;mode=m;LS.set('callMode',m||'');document.body.className=m==='office'?'office':m==='call'?'hall':'';
+  $('vStart').classList.toggle('hide',!!m);$('vCall').classList.toggle('hide',m!=='call');$('vOffice').classList.toggle('hide',m!=='office');
+  if(m==='office'&&!audioOn)$('gate').classList.remove('hide');
+  if(changed){connect();lastAct=Date.now()}
+  render();
+}
+$('goCall').onclick=()=>show('call');$('goOffice').onclick=()=>show('office');$('back').onclick=()=>{pub('office','off',true);show(null)};
+// 학생이 실수로 못 나가게 복도 화면의 '다시 고르기'는 길게(1.5초) 눌러야 함
+let hold;$('backC').addEventListener('pointerdown',()=>{hold=setTimeout(()=>show(null),1500)});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('backC').addEventListener(ev,()=>clearTimeout(hold)));
+let hold2;$('codeS').addEventListener('pointerdown',()=>{hold2=setTimeout(askRoom,1200)});['pointerup','pointerleave'].forEach(ev=>$('codeS').addEventListener(ev,()=>clearTimeout(hold2)));
+function askRoom(){$('room2').value=room;$('roomBox').classList.remove('hide');$('room2').focus()}
+
+/* ---------- 소리 ---------- */
+let ac=null, audioOn=false, voice=null, chain=Promise.resolve();
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^ko/i.test(x.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+$('unlock').onclick=()=>{
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
+  audioOn=true;$('gate').classList.add('hide');keepAwake();
+};
+function beep(){
+  return new Promise(res=>{
+    if(!ac){res();return}
+    const t0=ac.currentTime+.05;
+    [0,.35,.7].forEach(o=>{const g=ac.createGain(),os=ac.createOscillator();os.type='square';os.frequency.value=o===.7?1175:880;
+      g.gain.setValueAtTime(0,t0+o);g.gain.linearRampToValueAtTime(.35,t0+o+.02);g.gain.setValueAtTime(.35,t0+o+.25);g.gain.linearRampToValueAtTime(0,t0+o+.3);
+      os.connect(g).connect(ac.destination);os.start(t0+o);os.stop(t0+o+.32)});
+    setTimeout(res,1300);
+  });
+}
+function speak(text){
+  return new Promise(res=>{
+    try{const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';if(voice)u.voice=voice;u.rate=.95;u.volume=1;
+      const h=setTimeout(res,9000);const done=()=>{clearTimeout(h);res()};u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){res()}
+  });
+}
+function announce(n){
+  const txt=callMsg(n);
+  chain=chain.then(async()=>{await beep();await speak(txt);await new Promise(r=>setTimeout(r,500));await speak(txt)});
+  return chain;
+}
+async function keepAwake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(mode==='office'&&audioOn)keepAwake();if(!conns.some(c=>c.connected))connect()}});
+$('test').onclick=()=>{if(!audioOn)$('unlock').click();announce(1)};
+
+/* ---------- 복도: 호출 ---------- */
+function flushPending(){pendingOut.forEach(p=>pub('call',{id:p.id,teacher:p.teacher}))}
+setInterval(()=>{if(mode==='call'&&pendingOut.length)flushPending()},5000);
+function viewCalls(){ // 복도에서는 아직 교무실 확인 전인 호출도 '호출 중'으로 보여 줌
+  const ids=new Set(calls.map(c=>c.id));
+  return pendingOut.filter(p=>!ids.has(p.id)).map(p=>({id:p.id,teacher:p.teacher,status:'calling',createdAt:p.ts,respondedAt:0})).concat(calls);
+}
+function renderKeys(){
+  const busy=new Set(viewCalls().filter(c=>st(c)==='calling').map(c=>c.teacher));
+  $('keys').innerHTML=sortedT().map((t,i)=>{
+    const b=busy.has(t.id);
+    return `<button class="key${b?' busy':''}" data-n="${esc(t.id)}">${avatar(t.id)}<span class="nm">${t.name?esc(t.name):'(이름 없음)'}</span><span class="tg">${b?'호출 중':'선생님'}</span></button>`}).join('');
+}
+$('keys').addEventListener('click',e=>{
+  const b=e.target.closest('.key');if(!b)return;
+  const n=b.dataset.n;if(!tOf(n))return;
+  if(viewCalls().some(c=>c.teacher===n&&st(c)==='calling')){toast(nameOf(n)+'은(는) 이미 호출 중이에요. 잠시만 기다려 주세요.');return}
+  const p={id:rid(),teacher:n,ts:Date.now()};
+  pendingOut.push(p);LSJ.set('callPending',pendingOut);pub('call',{id:p.id,teacher:n});
+  toast(conns.some(c=>c.connected)?nameOf(n)+'을(를) 호출했어요!':'인터넷 연결을 기다리는 중이에요. 연결되면 바로 호출돼요.');
+  b.disabled=true;setTimeout(()=>{b.disabled=false},2500);render();
+});
+function renderBoard(){
+  const now=Date.now();
+  const list=viewCalls().filter(c=>now-(c.respondedAt||c.createdAt)<SHOW_MS);
+  $('board').innerHTML=list.map(c=>{const s=st(c);return `<div class="tk ${s==='timeout'?'absent':s}">${avatar(c.teacher,c.nm)}<div><b>${esc(nameOf(c.teacher,c.nm))}<time>${hhmm(c.createdAt)}</time></b><span>${esc(STATUS[s]||'')}</span></div></div>`}).join('');
+}
+
+/* ---------- 교무실: 수신 ---------- */
+function saveState(){
+  const today=new Date();today.setHours(0,0,0,0);
+  calls=calls.filter(c=>c.createdAt>=today.getTime()).slice(0,60);
+  LSJ.set('callState',calls);publishState();
+}
+function publishState(){if(mode==='office')pub('state',{calls:calls.slice(0,30),ts:Date.now()},true)}
+setInterval(()=>{if(mode==='office')publishState()},30000);
+const seen=new Map();
+function checkNew(){
+  const now=Date.now();
+  for(const c of calls){
+    if(c.status!=='calling'||seen.has(c.id))continue;
+    const fresh=now-c.createdAt<90000, ring=fresh&&mode==='office'&&audioOn;
+    seen.set(c.id,{last:ring?now:0,times:ring?1:(fresh?0:3)});
+    if(ring)announce(c.teacher);
+  }
+}
+calls.forEach(c=>seen.set(c.id,{last:Date.now(),times:3})); // 앱 재시작 시 예전 호출은 다시 울리지 않음
+setInterval(()=>{ // 1분마다 응답 없으면 다시 알림(최대 3번)
+  if(mode!=='office'||!audioOn)return;
+  const now=Date.now();
+  for(const c of calls){const s=seen.get(c.id);if(!s||st(c)!=='calling')continue;
+    if(s.times<3&&now-s.last>60000){s.last=now;s.times++;announce(c.teacher)}}
+  render();
+},5000);
+function respond(id,status){
+  const c=calls.find(x=>x.id===id);if(!c)return;
+  c.status=status;c.respondedAt=Date.now();lastAct=Date.now();saveState();render();
+  toast(conns.some(x=>x.connected)?'복도 화면에 "'+STATUS[status]+'"를 보냈어요.':'인터넷이 연결되면 복도 화면에 전달돼요.');
+}
+function renderOffice(){
+  const pend=calls.filter(c=>st(c)==='calling').sort((a,b)=>a.createdAt-b.createdAt);
+  const top=pend[0];
+  const nowH=top?`<div class="alert">${avatar(top.teacher,top.nm)}<div><div class="meta"><span>${hhmm(top.createdAt)} 호출</span><span id="elapsed" data-t="${top.createdAt}"></span></div><div class="who">${esc(nameOf(top.teacher,top.nm))}</div><p>${esc(callMsg(top.teacher))}</p></div>
+    <div class="acts"><button class="a1" data-id="${esc(top.id)}" data-s="coming">${ICON.coming}곧 나갑니다</button><button class="a2" data-id="${esc(top.id)}" data-s="wait">${ICON.wait}잠시 기다려요</button><button class="a3" data-id="${esc(top.id)}" data-s="absent">${ICON.absent}부재 중입니다</button></div></div>`
+    :`<div class="idle"><div class="dot"><i></i></div><div><b>대기 중</b><span>호출이 오면 부저가 울리고 음성으로 알려 드려요.</span></div></div>`;
+  if(nowH!==renderOffice.last){renderOffice.last=nowH;$('now').innerHTML=nowH;tick()}
+  $('ofTitle').textContent=top?'선생님을 찾는 학생이 있어요':'호출을 기다리고 있어요';
+  $('queue').innerHTML=pend.slice(1).map(c=>`<span>다음 대기 · ${esc(nameOf(c.teacher,c.nm))}</span>`).join('');
+  $('log').innerHTML=calls.length?calls.map(c=>{const s=st(c);return `<div class="st ${s==='timeout'?'absent':s}">${avatar(c.teacher,c.nm)}<div><b>${esc(nameOf(c.teacher,c.nm))}</b><em>${SHORT[s]||''}</em></div><time>${hhmm(c.createdAt)}</time></div>`}).join(''):'<p class="note">아직 호출이 없어요.</p>';
+}
+$('now').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b)respond(b.dataset.id,b.dataset.s)});
+
+/* ---------- 설정 ---------- */
+let editT=[];
+function fillSettings(){editT=cfg.teachers.map(t=>({...t}));$('names').innerHTML='';renderNames();$('msg').value=cfg.msg}
+function readNames(){document.querySelectorAll('#names input').forEach(i=>{const t=editT.find(x=>x.id===i.dataset.n);if(t)t.name=i.value})}
+function renderNames(){
+  $('names').innerHTML=editT.map((t,i)=>`<label><input data-n="${esc(t.id)}" placeholder="이름 (예: 김현호)" maxlength="20" value="${esc(t.name)}"><button class="del" data-del="${esc(t.id)}">삭제</button></label>`).join('');
+  $('tcount').textContent='현재 '+editT.length+'명 (최대 '+MAX_T+'명)';
+}
+$('resetT').onclick=()=>{editT=defaultTeachers();renderNames();$('saved').textContent='기본 명단을 불러왔어요. 저장을 눌러야 반영돼요.'};
+$('addT').onclick=()=>{
+  readNames();if(editT.length>=MAX_T){toast('최대 '+MAX_T+'명까지 넣을 수 있어요.');return}
+  const id='t'+Date.now().toString(36);editT.push({id,name:''});renderNames();
+  const inp=document.querySelector('#names input[data-n="'+id+'"]');if(inp)inp.focus();
+  $('saved').textContent='저장을 눌러야 반영돼요.';
+};
+$('names').addEventListener('click',e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;e.preventDefault();
+  readNames();if(editT.length<=1){toast('선생님은 한 명 이상 있어야 해요.');return}
+  editT=editT.filter(t=>t.id!==b.dataset.del);renderNames();$('saved').textContent='저장을 눌러야 반영돼요.';
+});
+$('preview').onclick=()=>{
+  if(!audioOn)$('unlock').click();
+  readNames();const first=editT.find(t=>t.name.trim());
+  speak(fillMsg($('msg').value.trim()||DEFAULT_MSG,first?first.name.trim()+' 선생님':'1번 선생님'));
+};
+$('resetMsg').onclick=()=>{$('msg').value=DEFAULT_MSG};
+$('saveNames').onclick=()=>{
+  readNames();
+  const msg=$('msg').value.trim()||DEFAULT_MSG;
+  if(!msg.includes('{이름}')&&!$('saveNames').dataset.ok){$('saved').textContent='문구에 {이름}이 없어서 누구를 부르는지 안내되지 않아요. 그래도 저장하려면 한 번 더 누르세요.';$('saveNames').dataset.ok='1';return}
+  delete $('saveNames').dataset.ok;
+  // 저장할 때 가나다순으로 정렬해서 번호를 새로 매김
+  const named=editT.filter(t=>t.name.trim()).sort((a,b)=>collator.compare(a.name.trim(),b.name.trim()));
+  cfg=normCfg({teachers:named.concat(editT.filter(t=>!t.name.trim())),msg,ts:Date.now()});
+  rebuildNums();LSJ.set('callCfg',cfg);pub('config',cfg,true);fillSettings();render();
+  $('saved').textContent=conns.some(c=>c.connected)?'저장했어요. 가나다순으로 정리했고 복도 태블릿에도 반영됐어요.':'이 태블릿에 저장했어요. 연결되면 복도에도 보내요.';
+};
+$('saveRoom').onclick=()=>setRoom($('room').value);
+$('saveRoom2').onclick=()=>{setRoom($('room2').value);$('roomBox').classList.add('hide')};
+function setRoom(val){
+  const v=String(val).replace(/[^a-z0-9_-]/gi,'').slice(0,24);
+  if(v.length<4){toast('코드는 영문·숫자 4자 이상으로 적어 주세요.');return}
+  room=v;LS.set('callRoom',room);$('codeS').textContent=room;calls=[];pendingOut=[];LSJ.set('callState',[]);LSJ.set('callPending',[]);$('room').value=room;connect();toast('연결 코드를 '+room+'(으)로 바꿨어요.');
+}
+
+function render(){
+  if(typeof clockTick==='function')clockTick();
+  if(mode==='call'){renderKeys();renderBoard()}
+  if(mode==='office')renderOffice();
+  net();
+}
+setInterval(()=>{if(mode==='call')render()},5000);
+
+/* ---------- 시작 ---------- */
+$('codeS').textContent=room;$('room').value=room;
+fillSettings();
+const m0=LS.get('callMode');
+show(m0==='call'||m0==='office'?m0:null);
+if(!mode)connect();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
