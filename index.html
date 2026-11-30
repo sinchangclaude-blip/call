@@ -143,6 +143,64 @@ body.office .toast{background:#f2f3f5;color:#16181d}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.set{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pick,.set{grid-template-columns:minmax(0,1fr)}.alert{grid-template-columns:minmax(0,1fr)}.clock{text-align:left}}
 @media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.acts{grid-template-columns:minmax(0,1fr)}}
+/* ---- 특별 버튼 (복도) ---- */
+.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,18px);margin-bottom:clamp(12px,1.6vw,18px)}
+.sp{display:flex;align-items:center;gap:14px;text-align:left;border-radius:var(--r);padding:12px 18px;min-height:clamp(64px,9dvh,84px);box-shadow:var(--sh);border:2px solid transparent;transition:transform .12s}
+.sp:active{transform:scale(.98)}
+.sp b{display:block;font-size:clamp(19px,2.1vw,23px);font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.sp small{display:block;font-size:14px;opacity:.85;margin-top:2px}
+.spi{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.22)}
+.spi svg{width:24px;height:24px}
+.sp.nurse{background:linear-gradient(135deg,#ff5a6e,#e0294a);color:#fff}
+.sp.tech{background:linear-gradient(135deg,#7f5af0,#5b34d6);color:#fff}
+.sp.busy{border-color:#fff;box-shadow:0 0 0 3px var(--hot),var(--sh)}
+.key{min-height:clamp(100px,calc((100dvh - 480px)/3),176px)}
+.key{padding:10px 10px;gap:4px}.key .av{width:clamp(44px,min(5.6vw,6.2dvh),72px);height:clamp(44px,min(5.6vw,6.2dvh),72px);font-size:clamp(20px,min(2.6vw,3dvh),30px)}
+.key .nm{font-size:clamp(18px,min(2.3vw,3.1dvh),25px)}.key .tg{font-size:13px}
+/* ---- 용무 고르기 창 ---- */
+.sheet{position:fixed;inset:0;z-index:7;background:rgba(14,16,22,.5);backdrop-filter:blur(4px);display:grid;place-items:end center;padding:16px;animation:fadein .2s}
+.sh-card{width:min(860px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:#fff;color:#16181d;border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:up .25s ease-out;overflow:hidden}
+.sh-head{display:flex;align-items:center;gap:16px;padding:22px 24px 14px}
+.sh-head>div{flex:1}
+.sh-head b{display:block;font-size:clamp(22px,2.6vw,28px);font-weight:800;letter-spacing:-.02em}
+.sh-head span#shSub{color:#6b7080;font-size:15px}
+.sh-x{width:48px;height:48px;padding:0;border-radius:50%;background:#f1f2f5;font-size:20px;flex:none}
+.sh-body{overflow-y:auto;padding:4px 24px 8px}
+.sh-sec{margin:10px 0 16px}
+.sh-sec>b{display:block;font-size:17px;font-weight:700;margin-bottom:10px}
+.sh-sec small{font-weight:500;color:#8a8f9c;font-size:14px;margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chip{min-height:48px;padding:0 18px;border-radius:99px;background:#f1f3f8;border:2px solid transparent;font-weight:600;font-size:16px;color:#2a2e38}
+.chip.on{background:#e8edff;border-color:var(--c);color:var(--c)}
+.chip.sm{min-width:52px;padding:0 12px}
+.sheet.nurse .chip.on{background:#ffe6ea;border-color:#e0294a;color:#c81e3a}
+.sheet.tech .chip.on{background:#efe7ff;border-color:#6b3fd6;color:#5b34d6}
+.rec{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.recb{display:flex;align-items:center;gap:10px;background:#16181d;color:#fff;font-weight:700;min-height:52px;border-radius:99px;padding:0 22px}
+.recb i{width:14px;height:14px;border-radius:50%;background:#ff4d5e}
+.recb.on{background:#e0294a}.recb.on i{border-radius:3px;background:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+.sh-foot{display:flex;align-items:center;gap:10px;padding:14px 24px 20px;border-top:1px solid #eceef3}
+.sh-foot .note{flex:1}
+.sendb{min-height:60px;padding:0 30px;font-size:19px;border-radius:18px}
+.sheet.nurse .sendb{background:#e0294a}.sheet.tech .sendb{background:#6b3fd6}
+/* ---- 교무실: 특별 호출 카드 ---- */
+.alert.nurse{background:linear-gradient(135deg,#ff4d63,#c81e3a);box-shadow:0 24px 60px -20px rgba(224,41,74,.7)}
+.alert.tech{background:linear-gradient(135deg,#8b68f5,#5b34d6);box-shadow:0 24px 60px -20px rgba(107,63,214,.7)}
+.alert .av svg{width:52%;height:52%}
+.tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.tags span{background:#fff;color:#16181d;font-weight:700;font-size:17px;padding:6px 14px;border-radius:99px}
+.tags .wc{background:rgba(0,0,0,.2);color:#fff}
+.tags button.vplay{min-height:38px;padding:0 14px;border-radius:99px;background:#16181d;color:#fff;font-weight:700;font-size:16px}
+.acts .a0{color:#c81e3a}
+.st .sub{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.av.k-nurse{background:#ffe6ea;color:#e0294a}.av.k-tech{background:#efe7ff;color:#6b3fd6}
+.av svg{width:55%;height:55%}
+.gate{cursor:pointer}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.msgbox label{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:600}
+.msgbox label.narrow input{width:120px}
+@media(max-width:700px){.spec,.two{grid-template-columns:minmax(0,1fr)}.sh-foot{flex-wrap:wrap}.sendb{flex:1}}
 </style>
 </head>
 <body>
@@ -152,7 +210,7 @@ body.office .toast{background:#f2f3f5;color:#16181d}
   <header><div><div class="eyebrow"><i><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a7 7 0 0 0-7 7v4l-2 3v1h18v-1l-2-3V9a7 7 0 0 0-7-7zm0 21a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3z"/></svg></i>교무실 호출기</div><h1>이 태블릿은 어디에 둘까요?</h1><p class="sub">한 번 고르면 다음부터 바로 그 화면이 열려요.</p></div></header>
   <div class="pick">
     <button id="goCall"><div class="ic"><svg width="36" height="36" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a7 7 0 0 0-7 7v4l-2 3v1h18v-1l-2-3V9a7 7 0 0 0-7-7zm0 21a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3z"/></svg></div><b>복도용 · 호출기</b><span>학생이 선생님 이름을 눌러 부르는 화면</span></button>
-    <button id="goOffice"><div class="ic"><svg width="36" height="36" viewBox="0 0 24 24" fill="#fff"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></div><b>교무실용 · 수신기</b><span>부저와 음성으로 알리고 응답하는 화면</span></button>
+    <button id="goOffice"><div class="ic"><svg width="36" height="36" viewBox="0 0 24 24" fill="#fff"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></div><b>교무실용 · 수신기</b><span>알림음과 음성으로 알리고 응답하는 화면</span></button>
   </div>
   <p class="note" style="margin-top:18px">연결 코드: <span class="code" id="codeS"></span> · 두 태블릿의 코드가 같아야 서로 연결돼요. (코드를 길게 누르면 바꿀 수 있어요)</p>
   <div class="row hide" id="roomBox"><input id="room2" style="width:200px" maxlength="24"><button class="ghost" id="saveRoom2">코드 바꾸기</button></div>
@@ -161,9 +219,13 @@ body.office .toast{background:#f2f3f5;color:#16181d}
 <section id="vCall" class="hide">
   <header>
     <div><div class="eyebrow"><i><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a7 7 0 0 0-7 7v4l-2 3v1h18v-1l-2-3V9a7 7 0 0 0-7-7zm0 21a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3z"/></svg></i>시험 기간 · 교무실 출입 제한</div>
-    <h1>찾는 선생님을 눌러 주세요</h1><p class="sub">누르면 교무실에 바로 알려 드려요. 여기서 잠시만 기다려 주세요.</p></div>
+    <h1>찾는 선생님을 눌러 주세요</h1><p class="sub">누르고 용무를 골라 보내면 교무실에 바로 알려 드려요.</p></div>
     <div class="clock"><b id="clk">--:--</b><span id="day"></span><br><span class="pill" id="netC">연결 중…</span></div>
   </header>
+  <div class="spec">
+    <button class="sp nurse" data-k="nurse"><span class="spi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></span><span><b>아픈 학생이 있어요</b><small>보건 선생님께 알려요</small></span></button>
+    <button class="sp tech" data-k="tech"><span class="spi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.7 18.6 13 9.9a5.5 5.5 0 0 0-7.1-7.1l3.6 3.6-2.6 2.6-3.6-3.6A5.5 5.5 0 0 0 9.9 13l8.7 8.7a2.2 2.2 0 0 0 3.1-3.1z"/></svg></span><span><b>기기가 고장났어요</b><small id="techSub">전자칠판 · 아이북 · 프린터기</small></span></button>
+  </div>
   <div class="grid" id="keys"></div>
   <button class="backc" id="backC">길게 눌러 화면 바꾸기</button>
 </section>
@@ -176,30 +238,56 @@ body.office .toast{background:#f2f3f5;color:#16181d}
   <h2>오늘의 호출 기록</h2>
   <div class="status" id="log"></div>
   <details>
-    <summary>설정 · 선생님 명단과 호출 문구</summary>
+    <summary>설정 · 명단, 안내 문구, 특별 버튼</summary>
     <p class="note">이름을 고치거나 추가·삭제한 뒤 저장하면 가나다순으로 정리되어 복도 화면에 그 순서대로 나와요.</p>
     <div class="set" id="names"></div>
     <div class="row"><button class="ghost" id="addT">+ 선생님 추가</button><button class="ghost" id="resetT">기본 명단으로</button><span class="note" id="tcount"></span></div>
-    <div class="msgbox"><b>호출 안내 문구</b>
+    <div class="msgbox"><b>선생님 호출 안내 문구</b>
       <input id="msg" maxlength="80" placeholder="{이름}, 교무실 밖에서 학생이 찾고 있습니다.">
-      <span class="note">{이름} 자리에 "김현호 선생님"처럼 선생님 이름이 들어가요. 부저가 울린 뒤 이 문장을 두 번 읽어 줘요.</span>
-      <div class="row" style="margin:0"><button class="ghost" id="preview">문구 미리 듣기</button><button class="ghost" id="resetMsg">기본 문구로</button></div>
+      <span class="note">{이름} 자리에 "김현호 선생님"처럼 이름이 들어가요. 학생이 고른 용무·학년반·음성은 문구 뒤에 이어서 안내돼요.</span>
     </div>
+    <div class="msgbox"><b>특별 버튼</b>
+      <div class="two"><label>보건 선생님 성함<input id="nurseName" maxlength="20" placeholder="비워 두면 '보건 선생님'"></label><label>기기 담당 선생님 성함<input id="techName" maxlength="20" placeholder="비워 두면 '기기 담당 선생님'"></label></div>
+      <label>아픈 학생 안내 문구<input id="msgNurse" maxlength="80"></label>
+      <label>기기 고장 안내 문구<input id="msgTech" maxlength="80"></label>
+    </div>
+    <div class="msgbox"><b>학생이 고르는 항목</b><span class="note">쉼표(,)로 나눠 적어요. 최대 10개씩.</span>
+      <label>용무<input id="optReasons" maxlength="200"></label>
+      <label>증상<input id="optSymptoms" maxlength="200"></label>
+      <label>기기<input id="optDevices" maxlength="200"></label>
+      <label class="narrow">학년별 반 수<input id="optClasses" type="number" min="1" max="15"></label>
+    </div>
+    <div class="row"><button class="ghost" id="preview">안내 미리 듣기</button><button class="ghost" id="resetMsg">문구·항목 기본값으로</button></div>
     <div class="row"><button class="save" id="saveNames">저장</button><button class="ghost" id="test">소리 테스트</button><span class="note" id="saved"></span></div>
     <p class="note">저장하면 복도 태블릿에도 바로 반영돼요.</p>
     <div class="row"><span>연결 코드</span><input id="room" style="width:200px" maxlength="24"><button class="ghost" id="saveRoom">코드 바꾸기</button></div>
-    <p class="note">다른 학교나 다른 층에서도 쓰려면 코드만 다르게 하면 돼요. 바꾸면 복도 태블릿에서도 같은 코드로 바꿔 주세요(시작 화면에서 코드를 길게 누르기).</p>
+    <p class="note">다른 층에서도 쓰려면 코드만 다르게 하면 돼요. 바꾸면 복도 태블릿에서도 같은 코드로 바꿔 주세요(시작 화면에서 코드를 길게 누르기).</p>
   </details>
   <div class="row"><button class="ghost" id="back">화면 다시 고르기</button></div>
 </section>
 
 </div>
+
+<!-- 복도: 용무 고르기 창 -->
+<div class="sheet hide" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="sh-card">
+    <div class="sh-head"><span id="shAv"></span><div><b id="shTitle"></b><span id="shSub"></span></div><button class="sh-x" id="shClose" aria-label="닫기">✕</button></div>
+    <div class="sh-body">
+      <div class="sh-sec"><b id="shQ">무슨 일인가요? <small>여러 개 골라도 돼요</small></b><div class="chips" id="shTags"></div></div>
+      <div class="sh-sec"><b id="shWhoQ">몇 학년 몇 반인가요? <small>선택</small></b><div class="chips" id="shGrade"></div><div class="chips" id="shClass"></div></div>
+      <div class="sh-sec"><b>말로 전하기 <small>선택 · 최대 10초</small></b>
+        <div class="rec"><button class="recb" id="recBtn"><i></i><span id="recLabel">녹음 시작</span></button><span class="note" id="recInfo">버튼을 누르고 용무를 말해 주세요.</span><button class="ghost hide" id="recPlay">▶ 들어보기</button><button class="ghost hide" id="recDel">지우기</button></div></div>
+    </div>
+    <div class="sh-foot"><span class="note" id="shWarn"></span><button class="ghost" id="shCancel">취소</button><button class="save sendb" id="shSend">호출하기</button></div>
+  </div>
+</div>
+
 <div class="clockv hide" id="clockView" aria-label="대기 시계. 누르면 호출 화면으로 돌아가요">
   <div class="cv-in" id="cvIn"><span class="cv-ap" id="cvAP">오전</span><div class="cv-time"><b id="cvT">--:--</b><span id="cvS">00</span></div>
   <div class="cv-date" id="cvD"></div>
   <div class="cv-foot"><span class="pill" id="netK">연결 중…</span><em id="cvInfo">오늘 호출 0건</em><span>화면을 누르면 호출 기록과 설정이 열려요</span></div></div>
 </div>
-<div class="gate hide" id="gate"><div><b style="font-size:24px">소리 켜기</b><p class="note" style="font-size:16px">한 번 눌러야 부저와 음성 안내가 나와요.</p><button id="unlock">소리 켜고 시작</button></div></div>
+<div class="gate hide" id="gate"><div><b style="font-size:24px">화면을 한 번 눌러 주세요</b><p class="note" style="font-size:16px">태블릿을 다시 켠 뒤에는 브라우저 규칙 때문에 한 번 눌러야 알림음과 음성이 나와요.</p><button id="unlock">소리 켜고 시작</button></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="mqtt.min.js"></script>
@@ -211,65 +299,176 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const LSJ={get(k,d){try{return JSON.parse(LS.get(k))??d}catch(e){return d}},set(k,v){LS.set(k,JSON.stringify(v))}};
-const STATUS={calling:'호출 중이에요. 잠시만 기다려 주세요.',coming:'곧 나갑니다!',wait:'잠시만 기다려 주세요. 조금 늦어요.',absent:'지금 자리에 안 계세요. 나중에 다시 와 주세요.',timeout:'응답이 없어요. 잠시 후 다시 눌러 주세요.'};
-const ACTIVE_MS=3*60*1000, SHOW_MS=5*60*1000;
+const STATUS={calling:'호출 중이에요. 잠시만 기다려 주세요.',coming:'곧 나갑니다!',wait:'잠시만 기다려 주세요. 조금 늦어요.',absent:'지금 자리에 안 계세요. 나중에 다시 와 주세요.',
+  relay:'담당 선생님께 연락했어요. 잠시만 기다려 주세요.',goroom:'보건실로 바로 가세요.',timeout:'응답이 없어요. 잠시 후 다시 눌러 주세요.'};
+const SHORT={calling:'응답 대기',coming:'곧 나감',wait:'잠시 대기',absent:'부재 중',relay:'담당자 연락',goroom:'보건실 안내',timeout:'응답 없음'};
+const ACTIVE_MS=3*60*1000, SHOW_MS=5*60*1000, MAX_AUDIO=200000;
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
 let room=(LS.get('callRoom')||DEFAULT_ROOM).replace(/[^a-z0-9_-]/gi,'').slice(0,24)||DEFAULT_ROOM;
 const DEFAULT_MSG='{이름}, 교무실 밖에서 학생이 찾고 있습니다.';
+const DEFAULT_NURSE_MSG='긴급 호출입니다. 몸이 아픈 학생이 있습니다. {이름}께 알려 주세요.';
+const DEFAULT_TECH_MSG='기기 고장 신고입니다. {이름}께 알려 주세요.';
+const DEF_REASONS=['질문이 있어요','과제·서류 제출','상담하고 싶어요','물건 전달','선생님이 부르셨어요','기타'];
+const DEF_SYMPTOMS=['머리가 아파요','배가 아파요','다쳤어요','열이 나요','어지러워요','기타'];
+const DEF_DEVICES=['전자칠판','아이북(노트북)','프린터기','컴퓨터','인터넷·와이파이','기타'];
 const MAX_T=40;
 // 기본 명단 (설정에서 추가·수정·삭제 가능, 화면에는 가나다순으로 표시)
 const DEFAULT_NAMES=['신배영','임현주','나은경','엄민영','한예서','최순련','이진주','이남재','김혜란','강현욱','김다정','김현호','하소안','김정수','김진영'];
 const defaultTeachers=()=>DEFAULT_NAMES.slice().sort((a,b)=>a.localeCompare(b,'ko')).map((name,i)=>({id:'d'+(i+1),name}));
-function normCfg(d){ // 예전 형식(count/names)도 받아 줌
+const str=(v,n)=>String(v??'').trim().slice(0,n);
+const list=(v,def)=>{let a=Array.isArray(v)?v:(typeof v==='string'?v.split(','):null);if(!a)return def.slice();a=a.map(x=>str(x,20)).filter(Boolean).slice(0,10);return a.length?a:def.slice()};
+function normCfg(d){ // 예전 형식도 받아 줌
   d=d&&typeof d==='object'?d:{};
   let t=Array.isArray(d.teachers)?d.teachers:null;
   if(!t&&!d.count&&!d.names)t=defaultTeachers();
   if(!t){const n=Math.max(1,Math.min(MAX_T,+d.count||15)),nm=d.names&&typeof d.names==='object'?d.names:{};t=Array.from({length:n},(_,i)=>({id:'t'+(i+1),name:nm[i+1]||''}))}
-  const used=new Set();
-  t=t.slice(0,MAX_T).map((x,i)=>{let id=String(x&&x.id||'').replace(/[^a-z0-9]/gi,'').slice(0,16)||'t'+(i+1);while(used.has(id))id+='x';used.add(id);return{id,name:String(x&&x.name||'').trim().slice(0,20)}});
+  const used=new Set(['nurse','tech']);
+  t=t.slice(0,MAX_T).map((x,i)=>{let id=String(x&&x.id||'').replace(/[^a-z0-9]/gi,'').slice(0,16)||'t'+(i+1);while(used.has(id))id+='x';used.add(id);return{id,name:str(x&&x.name,20)}});
   if(!t.length)t=[{id:'t1',name:''}];
-  const msg=String(d.msg||'').trim().slice(0,80)||DEFAULT_MSG;
-  return {teachers:t,msg,ts:+d.ts||0};
+  return {teachers:t,msg:str(d.msg,80)||DEFAULT_MSG,nurse:str(d.nurse,20),tech:str(d.tech,20),
+    msgNurse:str(d.msgNurse,80)||DEFAULT_NURSE_MSG,msgTech:str(d.msgTech,80)||DEFAULT_TECH_MSG,
+    reasons:list(d.reasons,DEF_REASONS),symptoms:list(d.symptoms,DEF_SYMPTOMS),devices:list(d.devices,DEF_DEVICES),
+    classes:Math.max(1,Math.min(15,Math.round(+d.classes)||10)),ts:+d.ts||0};
 }
 let cfg=normCfg(LSJ.get('callCfg',null));
 const collator=new Intl.Collator('ko');
-function sortedT(){ // 이름 있는 선생님은 가나다순, 빈 칸은 뒤에
-  const named=cfg.teachers.filter(t=>t.name).sort((a,b)=>collator.compare(a.name,b.name));
-  return named.concat(cfg.teachers.filter(t=>!t.name));
-}
+function sortedT(){const named=cfg.teachers.filter(t=>t.name).sort((a,b)=>collator.compare(a.name,b.name));return named.concat(cfg.teachers.filter(t=>!t.name))}
 let numMap=new Map();
 function rebuildNums(){numMap=new Map(sortedT().map((t,i)=>[t.id,i+1]))}
 rebuildNums();
-let calls=LSJ.get('callState',[]);   // 교무실: 원본 / 복도: 교무실에서 받은 사본
-let pendingOut=LSJ.get('callPending',[]); // 복도: 교무실이 아직 받지 못한 호출
+const cleanCall=c=>({id:str(c.id,40),teacher:str(c.teacher,20),kind:['t','nurse','tech'].includes(c.kind)?c.kind:'t',nm:str(c.nm,30),
+  tags:Array.isArray(c.tags)?c.tags.map(x=>str(x,20)).filter(Boolean).slice(0,6):[],who:str(c.who,12),voice:!!c.voice,
+  status:STATUS[c.status]?String(c.status):'calling',createdAt:+c.createdAt||0,respondedAt:+c.respondedAt||0});
+let calls=(LSJ.get('callState',[])||[]).map(cleanCall).filter(c=>c.id&&c.teacher);
+let pendingOut=LSJ.get('callPending',[])||[]; // 복도: 교무실이 아직 받지 못한 호출
 let mode=null, officeOn={}, conns=[];
+const audios=new Map(); // 교무실: 호출 id → 학생 음성(data URL)
 const base=()=>'sinchang-call/'+room;
 
 const tOf=id=>cfg.teachers.find(t=>t.id===id);
+const isSpecial=id=>id==='nurse'||id==='tech';
 // 호출 기록에는 호출 당시 이름(nm)도 남겨서, 명단에서 지워진 선생님도 기록에 보이게 함
-const nameOf=(id,snap)=>{const t=tOf(id);if(t&&t.name)return t.name+' 선생님';if(t)return numMap.get(id)+'번 선생님';return snap||'(명단에서 삭제됨)'};
+const nameOf=(id,snap)=>{
+  if(id==='nurse')return cfg.nurse?cfg.nurse+' 보건 선생님':'보건 선생님';
+  if(id==='tech')return cfg.tech?cfg.tech+' 선생님(기기 담당)':'기기 담당 선생님';
+  const t=tOf(id);if(t&&t.name)return t.name+' 선생님';if(t)return '이름 없는 선생님';return snap||'(명단에서 삭제됨)'};
 const fillMsg=(m,who)=>m.split('{이름}').join(who);
-const callMsg=id=>fillMsg(cfg.msg,nameOf(id));
+const baseMsg=c=>fillMsg(c.kind==='nurse'?cfg.msgNurse:c.kind==='tech'?cfg.msgTech:cfg.msg,nameOf(c.teacher,c.nm));
+function detailMsg(c){ // 학생이 고른 내용을 이어서 읽어 줄 문장
+  const p=[];
+  if(c.who)p.push((c.kind==='tech'?c.who+' 교실입니다.':c.who+' 학생입니다.'));
+  if(c.tags.length){
+    if(c.kind==='nurse')p.push('증상은 '+c.tags.join(', ')+'.');
+    else if(c.kind==='tech')p.push(c.tags.join(', ')+' 문제입니다.');
+    else p.push('용무는 '+c.tags.join(', ')+'.');
+  }
+  return p.join(' ');
+}
 const PAL=[['#e8edff','#2554f5'],['#ffe7dc','#d2491f'],['#dcf6e9','#13834f'],['#fde6f1','#c2357a'],['#fff1cf','#a86a00'],['#dbf4fb','#0b7891'],['#efe7ff','#6b3fd6'],['#ffe3e6','#c81e3a']];
-function avatar(id,snap,cls){ // 성(첫 글자) 배지, 이름 없으면 번호
-  const t=tOf(id),n=numMap.get(id)||0,nm=t&&t.name?t.name:(snap&&!/번 선생님$/.test(snap)?snap:'');
+const SVG={nurse:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>',
+  tech:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.7 18.6 13 9.9a5.5 5.5 0 0 0-7.1-7.1l3.6 3.6-2.6 2.6-3.6-3.6A5.5 5.5 0 0 0 9.9 13l8.7 8.7a2.2 2.2 0 0 0 3.1-3.1z"/></svg>',
+  person:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 21a8.2 8.2 0 0 1 16.4 0z"/></svg>'};
+function avatar(id,snap,cls){ // 성(첫 글자) 배지. 특별 호출은 아이콘
+  if(isSpecial(id))return `<span class="av k-${id}${cls?' '+cls:''}">${SVG[id]}</span>`;
+  const t=tOf(id),n=numMap.get(id)||0,nm=t&&t.name?t.name:(snap&&/ 선생님$/.test(snap)&&!/이름 없는/.test(snap)?snap:'');
   const c=PAL[(n||1)%PAL.length];
-  const inner=nm?esc(nm.trim().charAt(0)):'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 21a8.2 8.2 0 0 1 16.4 0z"/></svg>';
+  const inner=nm?esc(nm.trim().charAt(0)):SVG.person;
   return `<span class="av${cls?' '+cls:''}" style="--a:${c[0]};--b:${c[1]}">${inner}</span>`;
 }
-const ICON={coming:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',wait:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',absent:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8"/></svg>'};
-const SHORT={calling:'응답 대기',coming:'곧 나감',wait:'잠시 대기',absent:'부재 중',timeout:'응답 없음'};
+const ICON={coming:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  wait:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  absent:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8"/></svg>',
+  relay:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+  goroom:'<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg>'};
+const ACTS={t:[['coming','a1','곧 나갑니다'],['wait','a2','잠시 기다려요'],['absent','a3','부재 중입니다']],
+  nurse:[['goroom','a0','보건실로 가세요'],['coming','a1','곧 나갑니다'],['relay','a2','연락했어요']],
+  tech:[['coming','a1','곧 나갑니다'],['relay','a2','담당자에게 연락'],['wait','a3','잠시 기다려요']]};
 const WD=['일','월','화','수','목','금','토'];
+const hhmm=t=>{const d=new Date(t);return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3500)};
+const st=c=>c.status==='calling'&&Date.now()-c.createdAt>ACTIVE_MS?'timeout':c.status;
 function tick(){const d=new Date(),t=hhmm(d.getTime()),dy=(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')';
   $('clk').textContent=t;$('clk2').textContent=t;$('day').textContent=dy;$('day2').textContent=dy;
   const e=$('elapsed');if(e){const s=Math.max(0,Math.floor((Date.now()-(+e.dataset.t))/1000));e.textContent=s<60?s+'초째 기다리는 중':Math.floor(s/60)+'분 '+(s%60)+'초째 기다리는 중'}}
 setInterval(tick,1000);
+
+/* ---------- 소리: 도미솔도 알림음 + 음성 안내 ---------- */
+let ac=null, audioOn=false, voice=null, chain=Promise.resolve();
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^ko/i.test(x.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function audioReady(){
+  if(audioOn)return;audioOn=true;$('gate').classList.add('hide');keepAwake();clockTick();
+  // 소리가 막혀 있는 동안 들어온 호출이 있으면 지금 알림
+  checkNew(true);
+}
+function unlock(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
+  audioReady();
+}
+// 설치한 앱(홈 화면)에서는 터치 없이도 소리가 켜지는 경우가 많아 먼저 자동으로 시도
+function tryAutoAudio(){
+  if(audioOn)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  if(!ac){$('gate').classList.remove('hide');return}
+  const check=()=>{if(ac.state==='running')audioReady();else if(mode==='office'&&!audioOn)$('gate').classList.remove('hide')};
+  ac.resume().then(check,check);setTimeout(check,600);
+}
+$('unlock').onclick=unlock;$('gate').addEventListener('click',unlock);
+// 교무실 화면 어디든 처음 한 번 누르면 소리가 켜짐
+document.addEventListener('pointerdown',()=>{if(mode==='office'&&!audioOn)unlock()},true);
+function chime(urgent){ // 도-미-솔-도 (C5 E5 G5 C6), 맑은 종소리
+  return new Promise(res=>{
+    if(!ac||ac.state!=='running'){res();return}
+    const master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);
+    const notes=[523.25,659.25,783.99,1046.5],gap=.17;
+    const play=(t0)=>notes.forEach((f,i)=>{
+      const t=t0+i*gap,len=i===3?1.6:.9;
+      [[1,.34],[2,.09],[3,.035]].forEach(([m,amp])=>{
+        const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*m;
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len/m**.3);
+        o.connect(g).connect(master);o.start(t);o.stop(t+len+.05)});
+    });
+    const t0=ac.currentTime+.05;play(t0);
+    let dur=gap*3+1.6;
+    if(urgent){play(t0+1.25);dur+=1.25}
+    setTimeout(res,dur*1000+100);
+  });
+}
+function speak(text){
+  return new Promise(res=>{
+    if(!text){res();return}
+    try{const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';if(voice)u.voice=voice;u.rate=.95;u.volume=1;
+      const h=setTimeout(res,15000);const done=()=>{clearTimeout(h);res()};u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){res()}
+  });
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function playVoice(id){
+  return new Promise(res=>{
+    const src=audios.get(id);if(!src){res();return}
+    try{const a=new Audio(src);const h=setTimeout(res,13000);const done=()=>{clearTimeout(h);res()};a.onended=done;a.onerror=done;a.play().catch(done)}catch(e){res()}
+  });
+}
+function announce(c){
+  const b=baseMsg(c),d=detailMsg(c);
+  chain=chain.then(async()=>{
+    await chime(c.kind==='nurse');
+    await speak(b+(d?' '+d:''));await wait(400);
+    if(audios.has(c.id)){await speak('학생 음성 메시지입니다.');await playVoice(c.id)}
+    else await speak(b);
+  });
+  return chain;
+}
+let wl=null;
+async function keepAwake(){try{if(!wl||wl.released){wl=await navigator.wakeLock.request('screen')}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(mode)keepAwake();if(!conns.some(c=>c.connected))connect()}});
+$('test').onclick=()=>{if(!audioOn)unlock();const c={id:'_t',teacher:sortedT()[0]?.id||'t1',kind:'t',nm:'',tags:[cfg.reasons[0]],who:'1학년 1반',voice:false};announce(c)};
+
 /* ---------- 교무실 대기 시계 모드 ----------
    호출이 없고, 마지막 호출·응답·화면 터치 뒤 1분이 지나면 큰 시계로 바뀜.
    새 호출이 오면 바로 호출 화면으로 돌아옴. 시계를 누르면 1분 동안 기록·설정 화면. */
-var IDLE_MS=60*1000;
-var lastAct=Date.now();
+var IDLE_MS=60*1000, lastAct=Date.now();
 const touchAct=()=>{lastAct=Date.now()};
 ['pointerdown','keydown','input'].forEach(ev=>$('vOffice').addEventListener(ev,touchAct));
 $('clockView').addEventListener('click',()=>{touchAct();clockTick()});
@@ -286,19 +485,14 @@ function clockTick(){
   $('cvS').textContent=String(d.getSeconds()).padStart(2,'0');
   $('cvD').textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+WD[d.getDay()]+'요일';
   $('cvInfo').textContent='오늘 호출 '+calls.length+'건';
-  // 화면 잔상 방지: 1분마다 위치를 조금씩 옮김
   const k=Math.floor(now/60000)%8,off=[[0,0],[14,-10],[-12,12],[10,14],[-14,-8],[8,-14],[-8,10],[12,6]][k];
   $('cvIn').style.transform=`translate(${off[0]}px,${off[1]}px)`;
 }
 setInterval(clockTick,1000);
-const hhmm=t=>{const d=new Date(t);return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')};
-const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3500)};
-const st=c=>c.status==='calling'&&Date.now()-c.createdAt>ACTIVE_MS?'timeout':c.status;
 
 /* ---------- 연결 (공개 MQTT 서버 2곳에 동시에 연결, 하나가 막혀도 동작) ---------- */
-const seenMsg=new Set();
 function pub(topic,obj,retain){
-  const msg=JSON.stringify(obj);
+  const msg=typeof obj==='string'?obj:JSON.stringify(obj);
   conns.forEach(c=>{if(c.connected)c.publish(base()+'/'+topic,msg,{qos:1,retain:!!retain})});
 }
 function connect(){
@@ -329,16 +523,18 @@ function onMsg(i,topic,txt){
     return;
   }
   if(topic==='call'&&mode==='office'){
-    const id=String(d.id||'').slice(0,40),n=String(d.teacher||'');
-    if(!id||!tOf(n))return;
-    if(!calls.some(c=>c.id===id)){lastAct=Date.now();calls.unshift({id,teacher:n,nm:nameOf(n),status:'calling',createdAt:Date.now(),respondedAt:0});saveState();checkNew()}
+    const c=cleanCall({...d,status:'calling',createdAt:Date.now(),respondedAt:0});
+    c.kind=isSpecial(c.teacher)?c.teacher:'t';
+    if(!c.id||(c.kind==='t'&&!tOf(c.teacher)))return;
+    if(typeof d.audio==='string'&&/^data:audio\/[\w.+-]+(;[\w=.+-]+)*;base64,/.test(d.audio)&&d.audio.length<MAX_AUDIO&&!audios.has(c.id))audios.set(c.id,d.audio);
+    if(!calls.some(x=>x.id===c.id)){c.nm=nameOf(c.teacher);c.voice=audios.has(c.id);lastAct=Date.now();calls.unshift(c);saveState();checkNew()}
     else publishState(); // 복도가 재전송한 경우: 받았다고 다시 알려 줌
     render();return;
   }
   if(topic==='state'&&mode==='call'){
     if(!Array.isArray(d.calls))return;
     const key=(+d.ts||0);if(key<(onMsg.lastTs||0))return;onMsg.lastTs=key;
-    calls=d.calls.slice(0,60).map(c=>({id:String(c.id||''),teacher:String(c.teacher||''),nm:String(c.nm||'').slice(0,30),status:String(c.status||'calling'),createdAt:+c.createdAt||0,respondedAt:+c.respondedAt||0})).filter(c=>c.teacher);
+    calls=d.calls.slice(0,60).map(cleanCall).filter(c=>c.id&&c.teacher);
     const ids=new Set(calls.map(c=>c.id));
     pendingOut=pendingOut.filter(p=>!ids.has(p.id)&&Date.now()-p.ts<ACTIVE_MS);LSJ.set('callPending',pendingOut);
     LSJ.set('callState',calls);render();
@@ -360,94 +556,141 @@ window.addEventListener('online',net);window.addEventListener('offline',net);
 function show(m){
   const changed=m!==mode;mode=m;LS.set('callMode',m||'');document.body.className=m==='office'?'office':m==='call'?'hall':'';
   $('vStart').classList.toggle('hide',!!m);$('vCall').classList.toggle('hide',m!=='call');$('vOffice').classList.toggle('hide',m!=='office');
-  if(m==='office'&&!audioOn)$('gate').classList.remove('hide');
+  if(m!=='office')$('gate').classList.add('hide');
+  if(m==='office')tryAutoAudio();
+  if(m)keepAwake(); // 두 태블릿 모두 화면 꺼짐 방지
   if(changed){connect();lastAct=Date.now()}
   render();
 }
-$('goCall').onclick=()=>show('call');$('goOffice').onclick=()=>show('office');$('back').onclick=()=>{pub('office','off',true);show(null)};
+$('goCall').onclick=()=>show('call');
+$('goOffice').onclick=()=>{unlock();show('office')}; // 고르는 터치로 바로 소리도 켬
+$('back').onclick=()=>{pub('office','off',true);show(null)};
 // 학생이 실수로 못 나가게 복도 화면의 '다시 고르기'는 길게(1.5초) 눌러야 함
 let hold;$('backC').addEventListener('pointerdown',()=>{hold=setTimeout(()=>show(null),1500)});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('backC').addEventListener(ev,()=>clearTimeout(hold)));
 let hold2;$('codeS').addEventListener('pointerdown',()=>{hold2=setTimeout(askRoom,1200)});['pointerup','pointerleave'].forEach(ev=>$('codeS').addEventListener(ev,()=>clearTimeout(hold2)));
 function askRoom(){$('room2').value=room;$('roomBox').classList.remove('hide');$('room2').focus()}
 
-/* ---------- 소리 ---------- */
-let ac=null, audioOn=false, voice=null, chain=Promise.resolve();
-function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^ko/i.test(x.lang))||null}catch(e){}}
-try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-$('unlock').onclick=()=>{
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
-  audioOn=true;$('gate').classList.add('hide');keepAwake();
-};
-function beep(){
-  return new Promise(res=>{
-    if(!ac){res();return}
-    const t0=ac.currentTime+.05;
-    [0,.35,.7].forEach(o=>{const g=ac.createGain(),os=ac.createOscillator();os.type='square';os.frequency.value=o===.7?1175:880;
-      g.gain.setValueAtTime(0,t0+o);g.gain.linearRampToValueAtTime(.35,t0+o+.02);g.gain.setValueAtTime(.35,t0+o+.25);g.gain.linearRampToValueAtTime(0,t0+o+.3);
-      os.connect(g).connect(ac.destination);os.start(t0+o);os.stop(t0+o+.32)});
-    setTimeout(res,1300);
-  });
-}
-function speak(text){
-  return new Promise(res=>{
-    try{const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';if(voice)u.voice=voice;u.rate=.95;u.volume=1;
-      const h=setTimeout(res,9000);const done=()=>{clearTimeout(h);res()};u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){res()}
-  });
-}
-function announce(n){
-  const txt=callMsg(n);
-  chain=chain.then(async()=>{await beep();await speak(txt);await new Promise(r=>setTimeout(r,500));await speak(txt)});
-  return chain;
-}
-async function keepAwake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(mode==='office'&&audioOn)keepAwake();if(!conns.some(c=>c.connected))connect()}});
-$('test').onclick=()=>{if(!audioOn)$('unlock').click();announce(1)};
-
 /* ---------- 복도: 호출 ---------- */
-function flushPending(){pendingOut.forEach(p=>pub('call',{id:p.id,teacher:p.teacher}))}
+function flushPending(){pendingOut.forEach(p=>pub('call',{id:p.id,teacher:p.teacher,kind:p.kind,tags:p.tags,who:p.who,audio:p.audio||undefined}))}
 setInterval(()=>{if(mode==='call'&&pendingOut.length)flushPending()},5000);
 function viewCalls(){ // 복도에서는 아직 교무실 확인 전인 호출도 '호출 중'으로 보여 줌
   const ids=new Set(calls.map(c=>c.id));
-  return pendingOut.filter(p=>!ids.has(p.id)).map(p=>({id:p.id,teacher:p.teacher,status:'calling',createdAt:p.ts,respondedAt:0})).concat(calls);
+  return pendingOut.filter(p=>!ids.has(p.id)).map(p=>cleanCall({id:p.id,teacher:p.teacher,kind:p.kind,status:'calling',createdAt:p.ts})).concat(calls);
 }
+const busyNow=id=>viewCalls().some(c=>c.teacher===id&&st(c)==='calling');
 function renderKeys(){
   const busy=new Set(viewCalls().filter(c=>st(c)==='calling').map(c=>c.teacher));
-  $('keys').innerHTML=sortedT().map((t,i)=>{
+  $('keys').innerHTML=sortedT().map(t=>{
     const b=busy.has(t.id);
     return `<button class="key${b?' busy':''}" data-n="${esc(t.id)}">${avatar(t.id)}<span class="nm">${t.name?esc(t.name):'(이름 없음)'}</span><span class="tg">${b?'호출 중':'선생님'}</span></button>`}).join('');
+  document.querySelectorAll('.sp').forEach(b=>b.classList.toggle('busy',busy.has(b.dataset.k)));
+  $('techSub').textContent=cfg.devices.filter(x=>x!=='기타').slice(0,3).join(' · ')||'기기 문제를 알려요';
 }
-$('keys').addEventListener('click',e=>{
-  const b=e.target.closest('.key');if(!b)return;
-  const n=b.dataset.n;if(!tOf(n))return;
-  if(viewCalls().some(c=>c.teacher===n&&st(c)==='calling')){toast(nameOf(n)+'은(는) 이미 호출 중이에요. 잠시만 기다려 주세요.');return}
-  const p={id:rid(),teacher:n,ts:Date.now()};
-  pendingOut.push(p);LSJ.set('callPending',pendingOut);pub('call',{id:p.id,teacher:n});
-  toast(conns.some(c=>c.connected)?nameOf(n)+'을(를) 호출했어요!':'인터넷 연결을 기다리는 중이에요. 연결되면 바로 호출돼요.');
-  b.disabled=true;setTimeout(()=>{b.disabled=false},2500);render();
-});
+$('keys').addEventListener('click',e=>{const b=e.target.closest('.key');if(b&&tOf(b.dataset.n))openSheet(b.dataset.n)});
+document.querySelector('.spec').addEventListener('click',e=>{const b=e.target.closest('.sp');if(b)openSheet(b.dataset.k)});
+
+/* 용무 고르기 창 */
+let sh=null, shTimer=null;
+const GRADES=['1학년','2학년','3학년'];
+function openSheet(target){
+  if(busyNow(target)){toast(nameOf(target)+(isSpecial(target)?'께 이미 알렸어요.':'은(는) 이미 호출 중이에요.')+' 잠시만 기다려 주세요.');return}
+  const kind=isSpecial(target)?target:'t';
+  sh={target,kind,tags:new Set(),grade:'',cls:'',audio:null};
+  $('sheet').className='sheet '+kind;
+  $('shAv').innerHTML=avatar(target);
+  const T={t:[nameOf(target)+'께 알릴 내용','고르지 않고 바로 호출해도 돼요.','무슨 일인가요?','몇 학년 몇 반인가요?','호출하기'],
+    nurse:['아픈 학생이 있어요','많이 아프면 기다리지 말고 바로 보건실로 가세요.','어디가 아픈가요?','아픈 학생은 몇 학년 몇 반인가요?','보건 선생님께 알리기'],
+    tech:['기기가 고장났어요','어떤 기기인지 골라 주면 더 빨리 도와줄 수 있어요.','어떤 기기인가요?','어느 교실인가요?','고장 신고하기']}[kind];
+  $('shTitle').textContent=T[0];$('shSub').textContent=T[1];
+  $('shQ').innerHTML=esc(T[2])+' <small>여러 개 골라도 돼요</small>';$('shWhoQ').innerHTML=esc(T[3])+' <small>선택</small>';$('shSend').textContent=T[4];
+  const items=kind==='nurse'?cfg.symptoms:kind==='tech'?cfg.devices:cfg.reasons;
+  $('shTags').innerHTML=items.map(x=>`<button class="chip" data-v="${esc(x)}">${esc(x)}</button>`).join('');
+  $('shGrade').innerHTML=GRADES.map(x=>`<button class="chip" data-g="${x}">${x}</button>`).join('');
+  $('shClass').innerHTML=Array.from({length:cfg.classes},(_,i)=>`<button class="chip sm" data-c="${i+1}반">${i+1}반</button>`).join('');
+  resetRec();$('shWarn').textContent='';
+  $('sheet').classList.remove('hide');bumpSheet();
+}
+function closeSheet(){stopRec(true);sh=null;$('sheet').classList.add('hide');clearTimeout(shTimer)}
+function bumpSheet(){clearTimeout(shTimer);shTimer=setTimeout(()=>{if(sh&&!recOn)closeSheet()},60000)} // 1분 동안 아무것도 안 하면 닫힘
+$('sheet').addEventListener('pointerdown',e=>{bumpSheet();if(e.target===$('sheet'))closeSheet()});
+$('shClose').onclick=closeSheet;$('shCancel').onclick=closeSheet;
+$('shTags').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||!sh)return;const v=b.dataset.v;
+  if(sh.tags.has(v))sh.tags.delete(v);else sh.tags.add(v);b.classList.toggle('on',sh.tags.has(v))});
+$('shGrade').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||!sh)return;sh.grade=sh.grade===b.dataset.g?'':b.dataset.g;
+  $('shGrade').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.g===sh.grade))});
+$('shClass').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||!sh)return;sh.cls=sh.cls===b.dataset.c?'':b.dataset.c;
+  $('shClass').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.c===sh.cls))});
+$('shSend').onclick=()=>{
+  if(!sh)return;
+  if(recOn){stopRec(false);$('shWarn').textContent='녹음을 마쳤어요. 한 번 더 누르면 보내요.';return}
+  const who=sh.grade&&sh.cls?sh.grade+' '+sh.cls:(sh.grade||'');
+  const p={id:rid(),teacher:sh.target,kind:sh.kind,tags:[...sh.tags],who,audio:sh.audio||null,ts:Date.now()};
+  pendingOut.push(p);LSJ.set('callPending',pendingOut);
+  pub('call',{id:p.id,teacher:p.teacher,kind:p.kind,tags:p.tags,who:p.who,audio:p.audio||undefined});
+  const nm=nameOf(sh.target);
+  toast(conns.some(c=>c.connected)?(isSpecial(sh.target)?nm+'께 알렸어요!':nm+'을(를) 호출했어요!'):'인터넷 연결을 기다리는 중이에요. 연결되면 바로 전달돼요.');
+  closeSheet();render();
+};
+
+/* 음성 녹음 (최대 10초) */
+let rec=null, recOn=false, recStream=null, recChunks=[], recT=null, recLeft=0;
+function resetRec(){sh&&(sh.audio=null);$('recBtn').classList.remove('on');$('recLabel').textContent='녹음 시작';$('recInfo').textContent='버튼을 누르고 용무를 말해 주세요.';$('recPlay').classList.add('hide');$('recDel').classList.add('hide')}
+function stopRec(discard){
+  clearInterval(recT);
+  if(rec&&recOn){rec.discard=!!discard;try{rec.stop()}catch(e){}}
+  recOn=false;$('recBtn').classList.remove('on');$('recLabel').textContent='녹음 시작';
+}
+async function startRec(){
+  if(!navigator.mediaDevices||!window.MediaRecorder){$('recInfo').textContent='이 기기에서는 녹음을 쓸 수 없어요. 항목을 골라 주세요.';return}
+  try{recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){$('recInfo').textContent='마이크 사용이 허용되지 않았어요. 항목을 골라 주세요.';return}
+  if(!sh){recStream.getTracks().forEach(t=>t.stop());return}
+  const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  try{rec=new MediaRecorder(recStream,mt?{mimeType:mt,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000})}catch(e){rec=new MediaRecorder(recStream)}
+  recChunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
+  rec.onstop=()=>{
+    recStream&&recStream.getTracks().forEach(t=>t.stop());
+    if(rec.discard||!sh||!recChunks.length)return;
+    const blob=new Blob(recChunks,{type:(rec.mimeType||'audio/webm').split(';')[0]});
+    const fr=new FileReader();fr.onload=()=>{
+      if(!sh)return;
+      if(String(fr.result).length>=MAX_AUDIO){$('recInfo').textContent='녹음이 너무 길어요. 짧게 다시 말해 주세요.';return}
+      sh.audio=String(fr.result);$('recInfo').textContent='녹음됐어요. 함께 보내져요.';$('recPlay').classList.remove('hide');$('recDel').classList.remove('hide');
+    };fr.readAsDataURL(blob);
+  };
+  rec.start();recOn=true;recLeft=10;$('recBtn').classList.add('on');$('recPlay').classList.add('hide');$('recDel').classList.add('hide');
+  const upd=()=>{$('recLabel').textContent='멈추기 ('+recLeft+'초)';$('recInfo').textContent='말해 주세요…'};upd();
+  recT=setInterval(()=>{recLeft--;bumpSheet();if(recLeft<=0)stopRec(false);else upd()},1000);
+}
+$('recBtn').onclick=()=>{if(recOn)stopRec(false);else{if(sh)sh.audio=null;startRec()}};
+$('recPlay').onclick=()=>{if(sh&&sh.audio){try{new Audio(sh.audio).play()}catch(e){}}};
+$('recDel').onclick=()=>resetRec();
+
 function renderBoard(){
   const now=Date.now();
   const list=viewCalls().filter(c=>now-(c.respondedAt||c.createdAt)<SHOW_MS);
-  $('board').innerHTML=list.map(c=>{const s=st(c);return `<div class="tk ${s==='timeout'?'absent':s}">${avatar(c.teacher,c.nm)}<div><b>${esc(nameOf(c.teacher,c.nm))}<time>${hhmm(c.createdAt)}</time></b><span>${esc(STATUS[s]||'')}</span></div></div>`}).join('');
+  $('board').innerHTML=list.map(c=>{const s=st(c);return `<div class="tk ${s==='timeout'?'absent':s==='goroom'||s==='relay'?'coming':s}">${avatar(c.teacher,c.nm)}<div><b>${esc(nameOf(c.teacher,c.nm))}<time>${hhmm(c.createdAt)}</time></b><span>${esc(STATUS[s]||'')}</span></div></div>`}).join('');
 }
 
 /* ---------- 교무실: 수신 ---------- */
 function saveState(){
   const today=new Date();today.setHours(0,0,0,0);
   calls=calls.filter(c=>c.createdAt>=today.getTime()).slice(0,60);
+  for(const id of audios.keys())if(!calls.some(c=>c.id===id))audios.delete(id);
   LSJ.set('callState',calls);publishState();
 }
 function publishState(){if(mode==='office')pub('state',{calls:calls.slice(0,30),ts:Date.now()},true)}
 setInterval(()=>{if(mode==='office')publishState()},30000);
 const seen=new Map();
-function checkNew(){
+function checkNew(force){
   const now=Date.now();
   for(const c of calls){
-    if(c.status!=='calling'||seen.has(c.id))continue;
-    const fresh=now-c.createdAt<90000, ring=fresh&&mode==='office'&&audioOn;
-    seen.set(c.id,{last:ring?now:0,times:ring?1:(fresh?0:3)});
-    if(ring)announce(c.teacher);
+    if(st(c)!=='calling')continue;
+    const s=seen.get(c.id);
+    if(s&&!(force&&s.times===0))continue;
+    const ring=mode==='office'&&audioOn&&now-c.createdAt<90000;
+    seen.set(c.id,{last:ring?now:0,times:ring?1:0});
+    if(ring)announce(c);
   }
 }
 calls.forEach(c=>seen.set(c.id,{last:Date.now(),times:3})); // 앱 재시작 시 예전 호출은 다시 울리지 않음
@@ -455,7 +698,7 @@ setInterval(()=>{ // 1분마다 응답 없으면 다시 알림(최대 3번)
   if(mode!=='office'||!audioOn)return;
   const now=Date.now();
   for(const c of calls){const s=seen.get(c.id);if(!s||st(c)!=='calling')continue;
-    if(s.times<3&&now-s.last>60000){s.last=now;s.times++;announce(c.teacher)}}
+    if(s.times<3&&now-s.last>60000){s.last=now;s.times++;announce(c)}}
   render();
 },5000);
 function respond(id,status){
@@ -463,25 +706,37 @@ function respond(id,status){
   c.status=status;c.respondedAt=Date.now();lastAct=Date.now();saveState();render();
   toast(conns.some(x=>x.connected)?'복도 화면에 "'+STATUS[status]+'"를 보냈어요.':'인터넷이 연결되면 복도 화면에 전달돼요.');
 }
+const TITLE={t:'선생님을 찾는 학생이 있어요',nurse:'아픈 학생이 있어요',tech:'기기 고장 신고가 왔어요'};
 function renderOffice(){
-  const pend=calls.filter(c=>st(c)==='calling').sort((a,b)=>a.createdAt-b.createdAt);
+  // 아픈 학생 호출을 가장 먼저 보여 줌
+  const pend=calls.filter(c=>st(c)==='calling').sort((a,b)=>((b.kind==='nurse')-(a.kind==='nurse'))||a.createdAt-b.createdAt);
   const top=pend[0];
-  const nowH=top?`<div class="alert">${avatar(top.teacher,top.nm)}<div><div class="meta"><span>${hhmm(top.createdAt)} 호출</span><span id="elapsed" data-t="${top.createdAt}"></span></div><div class="who">${esc(nameOf(top.teacher,top.nm))}</div><p>${esc(callMsg(top.teacher))}</p></div>
-    <div class="acts"><button class="a1" data-id="${esc(top.id)}" data-s="coming">${ICON.coming}곧 나갑니다</button><button class="a2" data-id="${esc(top.id)}" data-s="wait">${ICON.wait}잠시 기다려요</button><button class="a3" data-id="${esc(top.id)}" data-s="absent">${ICON.absent}부재 중입니다</button></div></div>`
-    :`<div class="idle"><div class="dot"><i></i></div><div><b>대기 중</b><span>호출이 오면 부저가 울리고 음성으로 알려 드려요.</span></div></div>`;
+  let nowH;
+  if(top){
+    const tags=top.tags.map(x=>`<span>${esc(x)}</span>`).join('')+(top.who?`<span class="wc">${esc(top.who)}</span>`:'')+(audios.has(top.id)?`<button class="vplay" data-play="${esc(top.id)}">▶ 학생 음성 듣기</button>`:'');
+    nowH=`<div class="alert ${top.kind==='t'?'':top.kind}">${avatar(top.teacher,top.nm)}<div><div class="meta"><span>${hhmm(top.createdAt)} 호출</span><span id="elapsed" data-t="${top.createdAt}"></span></div><div class="who">${esc(nameOf(top.teacher,top.nm))}</div><p>${esc(baseMsg(top))}</p>${tags?`<div class="tags">${tags}</div>`:''}</div>
+    <div class="acts">${ACTS[top.kind].map(a=>`<button class="${a[1]}" data-id="${esc(top.id)}" data-s="${a[0]}">${ICON[a[0]]}${a[2]}</button>`).join('')}</div></div>`;
+  }else nowH=`<div class="idle"><div class="dot"><i></i></div><div><b>대기 중</b><span>호출이 오면 도미솔도 알림음과 음성으로 알려 드려요.</span></div></div>`;
   if(nowH!==renderOffice.last){renderOffice.last=nowH;$('now').innerHTML=nowH;tick()}
-  $('ofTitle').textContent=top?'선생님을 찾는 학생이 있어요':'호출을 기다리고 있어요';
+  $('ofTitle').textContent=top?TITLE[top.kind]:'호출을 기다리고 있어요';
   $('queue').innerHTML=pend.slice(1).map(c=>`<span>다음 대기 · ${esc(nameOf(c.teacher,c.nm))}</span>`).join('');
-  $('log').innerHTML=calls.length?calls.map(c=>{const s=st(c);return `<div class="st ${s==='timeout'?'absent':s}">${avatar(c.teacher,c.nm)}<div><b>${esc(nameOf(c.teacher,c.nm))}</b><em>${SHORT[s]||''}</em></div><time>${hhmm(c.createdAt)}</time></div>`}).join(''):'<p class="note">아직 호출이 없어요.</p>';
+  $('log').innerHTML=calls.length?calls.map(c=>{const s=st(c);const sub=[c.who,...c.tags].filter(Boolean).join(' · ')+(c.voice?' · 음성':'');
+    return `<div class="st ${s==='timeout'?'absent':s==='goroom'||s==='relay'?'coming':s}">${avatar(c.teacher,c.nm)}<div><b>${esc(nameOf(c.teacher,c.nm))}</b><em>${SHORT[s]||''}</em>${sub?`<span class="sub">${esc(sub)}</span>`:''}</div><time>${hhmm(c.createdAt)}</time></div>`}).join(''):'<p class="note">아직 호출이 없어요.</p>';
 }
-$('now').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b)respond(b.dataset.id,b.dataset.s)});
+$('now').addEventListener('click',e=>{
+  const p=e.target.closest('[data-play]');if(p){playVoice(p.dataset.play);return}
+  const b=e.target.closest('button[data-s]');if(b)respond(b.dataset.id,b.dataset.s)});
 
 /* ---------- 설정 ---------- */
 let editT=[];
-function fillSettings(){editT=cfg.teachers.map(t=>({...t}));$('names').innerHTML='';renderNames();$('msg').value=cfg.msg}
+function fillSettings(){
+  editT=cfg.teachers.map(t=>({...t}));$('names').innerHTML='';renderNames();
+  $('msg').value=cfg.msg;$('nurseName').value=cfg.nurse;$('techName').value=cfg.tech;$('msgNurse').value=cfg.msgNurse;$('msgTech').value=cfg.msgTech;
+  $('optReasons').value=cfg.reasons.join(', ');$('optSymptoms').value=cfg.symptoms.join(', ');$('optDevices').value=cfg.devices.join(', ');$('optClasses').value=cfg.classes;
+}
 function readNames(){document.querySelectorAll('#names input').forEach(i=>{const t=editT.find(x=>x.id===i.dataset.n);if(t)t.name=i.value})}
 function renderNames(){
-  $('names').innerHTML=editT.map((t,i)=>`<label><input data-n="${esc(t.id)}" placeholder="이름 (예: 김현호)" maxlength="20" value="${esc(t.name)}"><button class="del" data-del="${esc(t.id)}">삭제</button></label>`).join('');
+  $('names').innerHTML=editT.map(t=>`<label><input data-n="${esc(t.id)}" placeholder="이름 (예: 김현호)" maxlength="20" value="${esc(t.name)}"><button class="del" data-del="${esc(t.id)}">삭제</button></label>`).join('');
   $('tcount').textContent='현재 '+editT.length+'명 (최대 '+MAX_T+'명)';
 }
 $('resetT').onclick=()=>{editT=defaultTeachers();renderNames();$('saved').textContent='기본 명단을 불러왔어요. 저장을 눌러야 반영돼요.'};
@@ -496,22 +751,32 @@ $('names').addEventListener('click',e=>{
   readNames();if(editT.length<=1){toast('선생님은 한 명 이상 있어야 해요.');return}
   editT=editT.filter(t=>t.id!==b.dataset.del);renderNames();$('saved').textContent='저장을 눌러야 반영돼요.';
 });
-$('preview').onclick=()=>{
-  if(!audioOn)$('unlock').click();
-  readNames();const first=editT.find(t=>t.name.trim());
-  speak(fillMsg($('msg').value.trim()||DEFAULT_MSG,first?first.name.trim()+' 선생님':'1번 선생님'));
-};
-$('resetMsg').onclick=()=>{$('msg').value=DEFAULT_MSG};
-$('saveNames').onclick=()=>{
+function formCfg(){
   readNames();
-  const msg=$('msg').value.trim()||DEFAULT_MSG;
-  if(!msg.includes('{이름}')&&!$('saveNames').dataset.ok){$('saved').textContent='문구에 {이름}이 없어서 누구를 부르는지 안내되지 않아요. 그래도 저장하려면 한 번 더 누르세요.';$('saveNames').dataset.ok='1';return}
-  delete $('saveNames').dataset.ok;
-  // 저장할 때 가나다순으로 정렬해서 번호를 새로 매김
   const named=editT.filter(t=>t.name.trim()).sort((a,b)=>collator.compare(a.name.trim(),b.name.trim()));
-  cfg=normCfg({teachers:named.concat(editT.filter(t=>!t.name.trim())),msg,ts:Date.now()});
-  rebuildNums();LSJ.set('callCfg',cfg);pub('config',cfg,true);fillSettings();render();
-  $('saved').textContent=conns.some(c=>c.connected)?'저장했어요. 가나다순으로 정리했고 복도 태블릿에도 반영됐어요.':'이 태블릿에 저장했어요. 연결되면 복도에도 보내요.';
+  return normCfg({teachers:named.concat(editT.filter(t=>!t.name.trim())),msg:$('msg').value,nurse:$('nurseName').value,tech:$('techName').value,
+    msgNurse:$('msgNurse').value,msgTech:$('msgTech').value,reasons:$('optReasons').value,symptoms:$('optSymptoms').value,devices:$('optDevices').value,classes:$('optClasses').value,ts:Date.now()});
+}
+$('preview').onclick=()=>{
+  if(!audioOn)unlock();
+  const keep=cfg;cfg=formCfg();rebuildNums();
+  const first=sortedT().find(t=>t.name)||sortedT()[0];
+  const sample={id:'_p',teacher:first.id,kind:'t',nm:'',tags:[cfg.reasons[0]],who:'1학년 3반',voice:false};
+  const txt=baseMsg(sample)+' '+detailMsg(sample);
+  cfg=keep;rebuildNums();
+  chain=chain.then(async()=>{await chime(false);await speak(txt)});
+};
+$('resetMsg').onclick=()=>{
+  $('msg').value=DEFAULT_MSG;$('msgNurse').value=DEFAULT_NURSE_MSG;$('msgTech').value=DEFAULT_TECH_MSG;
+  $('optReasons').value=DEF_REASONS.join(', ');$('optSymptoms').value=DEF_SYMPTOMS.join(', ');$('optDevices').value=DEF_DEVICES.join(', ');$('optClasses').value=10;
+  $('saved').textContent='기본값을 불러왔어요. 저장을 눌러야 반영돼요.';
+};
+$('saveNames').onclick=()=>{
+  const msg=$('msg').value.trim()||DEFAULT_MSG;
+  if(!msg.includes('{이름}')&&!$('saveNames').dataset.ok){$('saved').textContent='선생님 호출 문구에 {이름}이 없어서 누구를 부르는지 안내되지 않아요. 그래도 저장하려면 한 번 더 누르세요.';$('saveNames').dataset.ok='1';return}
+  delete $('saveNames').dataset.ok;
+  cfg=formCfg();rebuildNums();LSJ.set('callCfg',cfg);pub('config',cfg,true);fillSettings();render();
+  $('saved').textContent=conns.some(c=>c.connected)?'저장했어요. 복도 태블릿에도 반영됐어요.':'이 태블릿에 저장했어요. 연결되면 복도에도 보내요.';
 };
 $('saveRoom').onclick=()=>setRoom($('room').value);
 $('saveRoom2').onclick=()=>{setRoom($('room2').value);$('roomBox').classList.add('hide')};
@@ -522,7 +787,7 @@ function setRoom(val){
 }
 
 function render(){
-  if(typeof clockTick==='function')clockTick();
+  clockTick();
   if(mode==='call'){renderKeys();renderBoard()}
   if(mode==='office')renderOffice();
   net();
