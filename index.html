@@ -200,6 +200,7 @@ body.office .toast{background:#f2f3f5;color:#16181d}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .msgbox label{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:600}
 .msgbox label.narrow input{width:120px}
+body.office .chip{background:#2a2e38;color:#e6e8ee}body.office .chip.on{background:#22315c;border-color:#8fa6ff;color:#fff}
 @media(max-width:700px){.spec,.two{grid-template-columns:minmax(0,1fr)}.sh-foot{flex-wrap:wrap}.sendb{flex:1}}
 </style>
 </head>
@@ -256,6 +257,9 @@ body.office .toast{background:#f2f3f5;color:#16181d}
       <label>증상<input id="optSymptoms" maxlength="200"></label>
       <label>기기<input id="optDevices" maxlength="200"></label>
       <label class="narrow">학년별 반 수<input id="optClasses" type="number" min="1" max="15"></label>
+    </div>
+    <div class="msgbox"><b>음성 안내 반복 횟수</b><span class="note">호출 한 번에 안내 문구를 몇 번 읽을지 정해요. 응답이 없을 때 1분마다 다시 알리는 것(최대 3번)과는 따로예요.</span>
+      <div class="chips" id="optRepeat"><button class="chip" data-r="1">1회</button><button class="chip" data-r="2">2회 (기본)</button><button class="chip" data-r="3">3회</button></div>
     </div>
     <div class="row"><button class="ghost" id="preview">안내 미리 듣기</button><button class="ghost" id="resetMsg">문구·항목 기본값으로</button></div>
     <div class="row"><button class="save" id="saveNames">저장</button><button class="ghost" id="test">소리 테스트</button><span class="note" id="saved"></span></div>
@@ -329,7 +333,8 @@ function normCfg(d){ // 예전 형식도 받아 줌
   return {teachers:t,msg:str(d.msg,80)||DEFAULT_MSG,nurse:str(d.nurse,20),tech:str(d.tech,20),
     msgNurse:str(d.msgNurse,80)||DEFAULT_NURSE_MSG,msgTech:str(d.msgTech,80)||DEFAULT_TECH_MSG,
     reasons:list(d.reasons,DEF_REASONS),symptoms:list(d.symptoms,DEF_SYMPTOMS),devices:list(d.devices,DEF_DEVICES),
-    classes:Math.max(1,Math.min(15,Math.round(+d.classes)||10)),ts:+d.ts||0};
+    classes:Math.max(1,Math.min(15,Math.round(+d.classes)||10)),
+    repeat:Math.max(1,Math.min(3,Math.round(+d.repeat)||2)),ts:+d.ts||0};
 }
 let cfg=normCfg(LSJ.get('callCfg',null));
 const collator=new Intl.Collator('ko');
@@ -454,9 +459,9 @@ function announce(c){
   const b=baseMsg(c),d=detailMsg(c);
   chain=chain.then(async()=>{
     await chime(c.kind==='nurse');
-    await speak(b+(d?' '+d:''));await wait(400);
+    // 안내 반복 횟수(설정, 기본 2회): 1번째는 학년반·용무까지, 2번째부터는 이름 안내만
+    for(let i=0;i<cfg.repeat;i++){await speak(i===0?b+(d?' '+d:''):b);await wait(400)}
     if(audios.has(c.id)){await speak('학생 음성 메시지입니다.');await playVoice(c.id)}
-    else await speak(b);
   });
   return chain;
 }
@@ -733,7 +738,11 @@ function fillSettings(){
   editT=cfg.teachers.map(t=>({...t}));$('names').innerHTML='';renderNames();
   $('msg').value=cfg.msg;$('nurseName').value=cfg.nurse;$('techName').value=cfg.tech;$('msgNurse').value=cfg.msgNurse;$('msgTech').value=cfg.msgTech;
   $('optReasons').value=cfg.reasons.join(', ');$('optSymptoms').value=cfg.symptoms.join(', ');$('optDevices').value=cfg.devices.join(', ');$('optClasses').value=cfg.classes;
+  setRepeatUI(cfg.repeat);
 }
+let repeatSel=2;
+function setRepeatUI(n){repeatSel=n;document.querySelectorAll('#optRepeat .chip').forEach(b=>b.classList.toggle('on',+b.dataset.r===n))}
+$('optRepeat').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;setRepeatUI(+b.dataset.r);$('saved').textContent='저장을 눌러야 반영돼요.'});
 function readNames(){document.querySelectorAll('#names input').forEach(i=>{const t=editT.find(x=>x.id===i.dataset.n);if(t)t.name=i.value})}
 function renderNames(){
   $('names').innerHTML=editT.map(t=>`<label><input data-n="${esc(t.id)}" placeholder="이름 (예: 김현호)" maxlength="20" value="${esc(t.name)}"><button class="del" data-del="${esc(t.id)}">삭제</button></label>`).join('');
@@ -755,20 +764,20 @@ function formCfg(){
   readNames();
   const named=editT.filter(t=>t.name.trim()).sort((a,b)=>collator.compare(a.name.trim(),b.name.trim()));
   return normCfg({teachers:named.concat(editT.filter(t=>!t.name.trim())),msg:$('msg').value,nurse:$('nurseName').value,tech:$('techName').value,
-    msgNurse:$('msgNurse').value,msgTech:$('msgTech').value,reasons:$('optReasons').value,symptoms:$('optSymptoms').value,devices:$('optDevices').value,classes:$('optClasses').value,ts:Date.now()});
+    msgNurse:$('msgNurse').value,msgTech:$('msgTech').value,reasons:$('optReasons').value,symptoms:$('optSymptoms').value,devices:$('optDevices').value,classes:$('optClasses').value,repeat:repeatSel,ts:Date.now()});
 }
 $('preview').onclick=()=>{
   if(!audioOn)unlock();
   const keep=cfg;cfg=formCfg();rebuildNums();
   const first=sortedT().find(t=>t.name)||sortedT()[0];
   const sample={id:'_p',teacher:first.id,kind:'t',nm:'',tags:[cfg.reasons[0]],who:'1학년 3반',voice:false};
-  const txt=baseMsg(sample)+' '+detailMsg(sample);
+  const txt=baseMsg(sample)+' '+detailMsg(sample),b0=baseMsg(sample),rep=repeatSel;
   cfg=keep;rebuildNums();
-  chain=chain.then(async()=>{await chime(false);await speak(txt)});
+  chain=chain.then(async()=>{await chime(false);for(let i=0;i<rep;i++){await speak(i===0?txt:b0);await wait(400)}});
 };
 $('resetMsg').onclick=()=>{
   $('msg').value=DEFAULT_MSG;$('msgNurse').value=DEFAULT_NURSE_MSG;$('msgTech').value=DEFAULT_TECH_MSG;
-  $('optReasons').value=DEF_REASONS.join(', ');$('optSymptoms').value=DEF_SYMPTOMS.join(', ');$('optDevices').value=DEF_DEVICES.join(', ');$('optClasses').value=10;
+  $('optReasons').value=DEF_REASONS.join(', ');$('optSymptoms').value=DEF_SYMPTOMS.join(', ');$('optDevices').value=DEF_DEVICES.join(', ');$('optClasses').value=10;setRepeatUI(2);
   $('saved').textContent='기본값을 불러왔어요. 저장을 눌러야 반영돼요.';
 };
 $('saveNames').onclick=()=>{
