@@ -81,7 +81,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .tk.wait{border-color:var(--wait)}.tk.wait span{color:#b7760a}
 .tk.absent span{color:var(--mute)}
 @keyframes up{from{transform:translateY(16px);opacity:0}}
-.backc{position:fixed;left:50%;transform:translateX(-50%);top:0;min-height:36px;padding:0 10px;font-size:12px;background:transparent;color:var(--mute);opacity:.35;z-index:4}
+.backc{position:fixed;left:50%;transform:translateX(-50%);top:0;min-height:44px;padding:0 16px;font-size:13px;background:transparent;color:var(--mute);opacity:.55;z-index:4;user-select:none;-webkit-user-select:none;touch-action:none}
 /* 교무실 */
 .alert{position:relative;overflow:hidden;background:linear-gradient(135deg,#ff6a4d,#e8452a);color:#fff;border-radius:30px;padding:clamp(24px,3.6vw,44px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,32px);align-items:center;margin-bottom:28px;box-shadow:0 24px 60px -20px rgba(255,106,77,.6)}
 .alert::before{content:"";position:absolute;inset:-40% -10% auto auto;width:420px;height:420px;border-radius:50%;background:rgba(255,255,255,.08)}
@@ -570,8 +570,11 @@ function show(m){
 $('goCall').onclick=()=>show('call');
 $('goOffice').onclick=()=>{unlock();show('office')}; // 고르는 터치로 바로 소리도 켬
 $('back').onclick=()=>{pub('office','off',true);show(null)};
-// 학생이 실수로 못 나가게 복도 화면의 '다시 고르기'는 길게(1.5초) 눌러야 함
-let hold;$('backC').addEventListener('pointerdown',()=>{hold=setTimeout(()=>show(null),1500)});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('backC').addEventListener(ev,()=>clearTimeout(hold)));
+// 학생이 실수로 못 나가게 복도 화면의 '다시 고르기'는 길게(1.5초) 눌러야 함 (터치 롱프레스 취소 방지 포함)
+let hold;
+$('backC').addEventListener('contextmenu',e=>e.preventDefault());
+$('backC').addEventListener('pointerdown',e=>{e.preventDefault();clearTimeout(hold);hold=setTimeout(()=>show(null),1500)});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>$('backC').addEventListener(ev,()=>clearTimeout(hold)));
 let hold2;$('codeS').addEventListener('pointerdown',()=>{hold2=setTimeout(askRoom,1200)});['pointerup','pointerleave'].forEach(ev=>$('codeS').addEventListener(ev,()=>clearTimeout(hold2)));
 function askRoom(){$('room2').value=room;$('roomBox').classList.remove('hide');$('room2').focus()}
 
@@ -806,11 +809,11 @@ setInterval(()=>{if(mode==='call')render()},5000);
 /* ---------- 시작 ---------- */
 $('codeS').textContent=room;$('room').value=room;
 fillSettings();
-const m0=LS.get('callMode');
+const qMode=new URLSearchParams(location.search).get('mode');
+const m0=qMode==='reset'?'':(qMode||LS.get('callMode'));
 show(m0==='call'||m0==='office'?m0:null);
 if(!mode)connect();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-}
 </script>
 </body>
 </html>
