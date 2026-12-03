@@ -814,6 +814,7 @@ const m0=qMode==='reset'?'':(qMode||LS.get('callMode'));
 show(m0==='call'||m0==='office'?m0:null);
 if(!mode)connect();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
 </script>
 </body>
 </html>
